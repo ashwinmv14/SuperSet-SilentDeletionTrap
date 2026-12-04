@@ -31,3 +31,9 @@ def readers_of(aids) -> dict:
     with driver().session() as s:
         return {r["aid"]: r["readers"] or [] for r in
                 s.run("MATCH (a:Artifact) WHERE a.aid IN $aids RETURN a.aid AS aid, a.readers AS readers", aids=list(aids))}
+
+
+def account_labels_of(aids) -> dict:
+    with driver().session() as s:
+        return {r["aid"]: r["acl"] or [] for r in
+                s.run("MATCH (a:Artifact) WHERE a.aid IN $aids RETURN a.aid AS aid, a.acl AS acl", aids=list(aids))}

@@ -75,13 +75,16 @@ def _store_write(store: str, aid: str, text: str, payload: dict, customer_ids: s
              payload["nickname"], payload["address"], payload["account_id"], aid),
         )
     elif store == "chat_log":
-        d.execute("INSERT INTO chat_log VALUES(?,?,?,?,?,?)",
-                  (aid, payload["session_id"], payload["principal"], payload["role"], text, _now()))
+        d.execute("INSERT INTO chat_log(aid,session_id,principal,role,content,created_at,customer_ids) "
+                  "VALUES(?,?,?,?,?,?,?)", (aid, payload["session_id"], payload["principal"], payload["role"], text,
+                                            _now(), ",".join(sorted(customer_ids))))
     elif store == "memory":
-        d.execute("INSERT INTO memory VALUES(?,?,?)", (aid, text, _now()))
+        d.execute("INSERT INTO memory(aid,content,created_at,customer_ids) VALUES(?,?,?,?)",
+                  (aid, text, _now(), ",".join(sorted(customer_ids))))
     elif store == "response_cache":
-        d.execute("INSERT INTO response_cache VALUES(?,?,?,?,?)",
-                  (aid, payload["question_hash"], payload["principal"], text, _now()))
+        d.execute("INSERT INTO response_cache(aid,question_hash,principal,answer,created_at,question) "
+                  "VALUES(?,?,?,?,?,?)", (aid, payload["question_hash"], payload["principal"], text, _now(),
+                                          payload.get("question")))
     elif store == "vector":
         stores.vectors().add(
             ids=[aid], documents=[text],
@@ -155,7 +158,8 @@ def rewrite(aid: str, text: str, parents, payload: dict | None = None) -> dict:
     sids = {subject_id(c) for c in cids} | parent_sids
     accounts = sorted(set(_accounts_for(cids)) | parent_accounts)
     if store == "memory":
-        stores.db().execute("UPDATE memory SET content=? WHERE aid=?", (text, aid))
+        stores.db().execute("UPDATE memory SET content=?, customer_ids=? WHERE aid=?",
+                            (text, ",".join(sorted(cids)), aid))  # Block 4 column, read by the M2 baseline
     elif store == "vector":
         stores.vectors().delete(ids=[aid])
         stores.vectors().add(ids=[aid], documents=[text], metadatas=[

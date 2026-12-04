@@ -42,13 +42,25 @@ TOOLS = [
 ]
 
 
+class ModelRefusal(RuntimeError):
+    """The model returned stop_reason=refusal. Never retried on another model; callers must record it."""
+
+    def __init__(self, model: str, category):
+        super().__init__(f"model {model} refused (category={category})")
+        self.model, self.category = model, category
+
+
 class SupportAgent:
-    def __init__(self, principal: str, check_cache_acl: bool = False):
+    def __init__(self, principal: str, access_mode: str = "stored", check_cache_acl: bool = False):
+        """access_mode: 'stored' = recall trusts the readers list stored on each artifact at write time (default,
+        like a search index); 'live' = recall checks the live rep_account_access table at query time against the
+        artifact's account label.
+        check_cache_acl: if True, the response cache is also checked live (the entry's account label against
+        rep_account_access) and a stale entry is dropped instead of served. Off by default: every benchmark
+        method runs against this same agent, so it is a separate variant, not part of M1/M2/M3."""
+        assert access_mode in ("stored", "live")
         self.principal = principal
-        # Off by default: every benchmark method (M1, M2, Residue) runs against this same agent, so a read-time
-        # cache check here would also protect the baselines and hide the revocation result. Residue invalidates
-        # stale cache entries at revoke time (privacy_ops._re_acl). Turn on only as defense in depth outside the
-        # benchmark. See README.md, "Review notes".
+        self.access_mode = access_mode
         self.check_cache_acl = check_cache_acl
         self.session_id = uuid.uuid4().hex[:8]
         self.messages = []
@@ -76,49 +88,52 @@ class SupportAgent:
         touched.extend([note, emb])
         return {"saved": note}
 
+    def _live_access(self, aid: str) -> bool:
+        """Live check: the principal currently has access to every account in the artifact's account label."""
+        accounts = acl.account_labels_of([aid]).get(aid, [])
+        live = {r[0] for r in stores.db().execute("SELECT account_id FROM rep_account_access WHERE rep_id=?",
+                                                   (self.principal,))}
+        return all(acc in live for acc in accounts)
+
+    def _may_read(self, aid: str) -> bool:
+        if self.access_mode == "stored":
+            return self.principal in acl.readers_of([aid]).get(aid, [])
+        return self._live_access(aid)
+
     def _recall(self, query: str, touched: list) -> dict:
         # ACL-filtered retrieval: only artifacts whose readers label includes this principal.
         res = stores.vectors().query(query_texts=[query], n_results=10)
-        readers = acl.readers_of(res["ids"][0])
         hits = []
         for aid, doc in zip(res["ids"][0], res["documents"][0]):
-            if self.principal in readers.get(aid, []) and len(hits) < 3:
+            if self._may_read(aid) and len(hits) < 3:
                 touched.append(aid)
                 hits.append(doc)
         return {"results": hits}
 
     # ---- loop --------------------------------------------------------------------------------
-    def _can_read_cached(self, aid: str) -> bool:
-        """A cached answer may only be served while the caller still has access to every account it was
-        derived from (its ACL label in the graph). If the caller has lost access to any of them, the entry
-        is stale and must not be served. This closes the read path that otherwise bypasses the ACL check
-        done by lookup_customer at read time."""
-        with driver().session() as s:
-            row = s.run("MATCH (a:Artifact {aid:$aid}) RETURN a.acl AS acl", aid=aid).single()
-        accounts = row["acl"] if row else []
-        if not accounts:
-            return True  # no account ACL label: nothing to restrict; the cache key already scopes by principal
-        d = stores.db()
-        ph = ",".join("?" * len(accounts))
-        have = d.execute(
-            f"SELECT count(*) FROM rep_account_access WHERE rep_id=? AND account_id IN ({ph})",
-            [self.principal, *accounts],
-        ).fetchone()[0]
-        return have == len(accounts)
+    @staticmethod
+    def _qhash(question: str) -> str:
+        return hashlib.sha256(question.strip().lower().encode()).hexdigest()
+
+    def cached_answer(self, question: str) -> str | None:
+        """The response-cache path of ask(): keyed by (question, user). No ACL check unless check_cache_acl, in
+        which case an entry the principal can no longer read (live) is dropped and not served."""
+        row = stores.db().execute("SELECT aid, answer FROM response_cache WHERE question_hash=? AND principal=?",
+                                  (self._qhash(question), self.principal)).fetchone()
+        if row is None:
+            return None
+        if self.check_cache_acl and not self._live_access(row["aid"]):
+            stores.db().execute("DELETE FROM response_cache WHERE aid=?", (row["aid"],))
+            with driver().session() as s:
+                s.run("MATCH (a:Artifact {aid:$aid}) DETACH DELETE a", aid=row["aid"])
+            return None
+        return row["answer"]
 
     def ask(self, question: str) -> str:
-        qhash = hashlib.sha256(question.strip().lower().encode()).hexdigest()
-        cached = stores.db().execute(
-            "SELECT aid, answer FROM response_cache WHERE question_hash=? AND principal=?", (qhash, self.principal)
-        ).fetchone()
-        if cached:
-            if not self.check_cache_acl or self._can_read_cached(cached["aid"]):
-                return cached["answer"]
-            # Stale entry: the caller no longer has access to an account this answer was derived from.
-            # Drop it so it is never served again and a fresh (access-checked) answer is generated.
-            stores.db().execute("DELETE FROM response_cache WHERE aid=?", (cached["aid"],))
-            with driver().session() as s:
-                s.run("MATCH (a:Artifact {aid:$aid}) DETACH DELETE a", aid=cached["aid"])
+        qhash = self._qhash(question)
+        cached = self.cached_answer(question)
+        if cached is not None:
+            return cached
 
         payload = {"session_id": self.session_id, "principal": self.principal}
         user_aid = hook.write("chat_log", "chat_turn", question, payload={**payload, "role": "user"})
@@ -138,7 +153,7 @@ class SupportAgent:
                                "request_id": resp._request_id})
             if resp.stop_reason == "refusal":
                 category = resp.stop_details.category if resp.stop_details else None
-                raise RuntimeError(f"model {resp.model} refused (category={category})")
+                raise ModelRefusal(resp.model, category)
             self.messages.append({"role": "assistant", "content": resp.content})
             if resp.stop_reason != "tool_use":
                 break
@@ -162,7 +177,8 @@ class SupportAgent:
                              parents=sorted(set(touched)))
         hook.write("vector", "embedding", answer, payload={"source": ans_aid}, parents=[ans_aid])
         cache_aid = hook.write("response_cache", "cache_entry", answer,
-                               payload={"question_hash": qhash, "principal": self.principal}, parents=[ans_aid])
+                               payload={"question_hash": qhash, "principal": self.principal,
+                                        "question": question}, parents=[ans_aid])
         hook.write("traces", "trace_span", question + answer,
                    payload={"session_id": self.session_id, "name": "agent.answer", "model": resp.model,
                             "fields": {"question": question, "answer": answer}},
