@@ -85,6 +85,7 @@ in a field or key, or know that the documented delete API leaves data on disk.
   **first-name-only** mentions, which are not tagged (tagging them caused false positives) and are caught only by the
   Verifier's first-name review check, which also flags non-references such as street names ("Jane Street",
   "plain Jane") and customers who share a first name.
+- Live agent session memory is cleared on erasure; sessions in other services or clients are not covered.
 - One seeded world (19 LLM-generated conversations, in which reps always used full names and IDs); intervals reflect
   20 scenarios, not many worlds.
 - REVOKE has no utility metric yet (other principals' access is not probed).

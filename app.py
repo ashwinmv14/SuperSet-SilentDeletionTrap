@@ -483,7 +483,7 @@ def receipts() -> list[dict]:
         rows = [dict(r["p"]) for r in s.run("MATCH (r:Receipt) RETURN properties(r) AS p ORDER BY r.ts DESC")]
     for r in rows:
         for k in ("action_counts", "pending_human_review"):
-            if isinstance(r.get(k), str):
+            if isinstance(r.get(k), str) and not r.get("body_json"):
                 r[k] = json.loads(r[k])
     return rows
 
@@ -611,7 +611,9 @@ with tabs[1]:
                 else:
                     r = privacy_ops.PrivacyOpsAgent().handle(privacy_ops.Ticket(tid, "ERASE", customer_id=cid))
                     res.update(plan=r["plan"], inferred=r.get("inferred"), receipt=r["receipt"],
-                               rebuilds=r["rebuilds"], llm_calls=r["llm_calls"])
+                               rebuilds=r["rebuilds"], llm_calls=r["llm_calls"], session_memory=r.get("session_memory"))
+                    for p in (r.get("session_memory") or {}).get("principals", []):   # the UI transcript too
+                        st.session_state.get("chat", {})[p] = []
                     known = {b["aid"] for b in before}
                     for x in (r.get("inferred") or {}).get("results", []):
                         if x["aid"] not in known:
@@ -624,7 +626,8 @@ with tabs[1]:
                                      "confidence": b.get("confidence"), "action": action.get(b["aid"], "-"),
                                      "after": store_status(b["aid"], b["store"], sid)} for b in before]
                 ga_ = refresh_view(gv)
-                st.session_state["graph_after"] = (cid, ga_, node_tips(ga_, st.session_state["graph_before"][3]))
+                st.session_state["graph_after"] = (cid, ga_, node_tips(ga_, st.session_state["graph_before"][3],
+                                                                       disk=_chroma_queue_hits(cid)))
                 scan = verifier.scan(cid)
                 res["verification"] = {"live_total": scan["live_total"], "live_copies": scan["live_copies"],
                                        "variant_copies": scan["variant_copies"],
@@ -660,6 +663,9 @@ with tabs[1]:
                      f"{res['inferred']['inferred_edges']} inferred edges, {res['inferred']['queued']} queued, "
                      f"{res['inferred']['ignored']} ignored")
             st.dataframe(res["inferred"]["results"], hide_index=True, width="stretch")
+        if res.get("session_memory") is not None:
+            st.write(f"Session memory: {res['session_memory']['sessions_cleared']} live agent session(s) cleared "
+                     f"({', '.join(res['session_memory']['principals']) or 'none'}).")
         st.write("Verification:")
         st.json(res["verification"])
         if res.get("receipt"):
@@ -759,11 +765,19 @@ with tabs[5]:
 
 # ---- receipts ----------------------------------------------------------------------------------------------
 with tabs[6]:
+    from residue import receipts as rcpt
     rs = receipts()
-    st.write(f"{len(rs)} receipt(s) in this world's graph (hashes, counts and IDs only).")
+    st.write(f"{len(rs)} receipt(s) in this world's graph (hashes, counts and IDs only). Signed with Ed25519; "
+             f"public key fingerprint {rcpt.public_key_fingerprint()}.")
+    with st.expander("Public key (receipt_public_key.pem)"):
+        st.code(rcpt.public_key_pem())
     for r in rs:
-        with st.expander(f"{r.get('ticket_id')} {r.get('type')} {r.get('ts', '')[:19]} receipt {r.get('receipt_hash', '')[:12]}"):
-            st.json(r)
+        vr = rcpt.verify_receipt(r)
+        mark = "✅" if vr["signature_valid"] else ("⚪" if vr["status"].startswith("unsigned") else "❌")
+        with st.expander(f"{mark} {r.get('ticket_id')} {r.get('type')} {r.get('ts', '')[:19]} receipt "
+                         f"{r.get('receipt_hash', '')[:12]}: {vr['status']}"):
+            st.json({**(json.loads(r["body_json"]) if r.get("body_json") else r), "receipt_hash": r.get("receipt_hash"),
+                     "verification": vr})
 
 # ---- benchmark --------------------------------------------------------------------------------------------
 with tabs[7]:

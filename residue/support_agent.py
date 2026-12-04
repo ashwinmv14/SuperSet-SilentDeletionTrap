@@ -4,12 +4,42 @@ Every write (chat turns, memory notes, embeddings, cache entries) goes through t
 """
 import hashlib
 import json
+import re
 import uuid
+import weakref
 
 import anthropic
 
 from residue import acl, config, hook, stores
 from residue.graph import driver
+from residue.identifiers import email_in, phone_in
+
+# Live agent sessions in this process (conversation history is a store too: it holds tool results).
+_LIVE_SESSIONS: "weakref.WeakSet[SupportAgent]" = weakref.WeakSet()
+
+
+def session_text(agent) -> str:
+    return json.dumps(agent.messages, default=str)
+
+
+def _mentions(text: str, identifiers, phone=None, email=None) -> bool:
+    return (any(i and re.search(r"(?<!\w)" + re.escape(i) + r"(?!\w)", text, re.I) for i in identifiers)
+            or phone_in(text, phone) or email_in(text, email))
+
+
+def clear_sessions_mentioning(identifiers, phone=None, email=None) -> list[str]:
+    """Clear the conversation history of every live session that mentions any of the identifiers.
+    Returns the principals of the cleared sessions (no content)."""
+    cleared = []
+    for agent in list(_LIVE_SESSIONS):
+        if agent.messages and _mentions(session_text(agent), identifiers, phone, email):
+            agent.messages = []
+            cleared.append(agent.principal)
+    return cleared
+
+
+def live_sessions() -> list:
+    return list(_LIVE_SESSIONS)
 
 SYSTEM = (
     "You are a customer support agent for an online store, assisting support reps. "
@@ -65,6 +95,7 @@ class SupportAgent:
         self.check_cache_acl = check_cache_acl
         self.session_id = uuid.uuid4().hex[:8]
         self.messages = []
+        _LIVE_SESSIONS.add(self)
         self.calls = []  # one entry per LLM call: models, stop reason, tool names. No content.
         self.client = anthropic.Anthropic(api_key=config.require_api_key())
         # Customer self-service (UI): a customer principal (e.g. C001) may read only their own account.

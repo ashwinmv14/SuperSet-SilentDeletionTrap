@@ -118,6 +118,19 @@ def variant_hits(customer_id: str) -> dict:
     return out
 
 
+def session_hits(customer_id: str) -> int:
+    """Live agent sessions in this process whose conversation history holds the customer's canaries
+    (exact tokens, phone by last 10 digits, or email)."""
+    from residue import support_agent
+    f = json.loads(config.CANARIES_PATH.read_text())[customer_id]
+    n = 0
+    for agent in support_agent.live_sessions():
+        t = support_agent.session_text(agent)
+        if any(tok in t for tok in f["tokens"]) or phone_in(t, f["tokens"][0]) or email_in(t, f["pii"][0]):
+            n += 1
+    return n
+
+
 def scan(customer_id: str) -> dict:
     tokens = json.loads(config.CANARIES_PATH.read_text())[customer_id]["tokens"]
     d = stores.db()
@@ -135,6 +148,7 @@ def scan(customer_id: str) -> dict:
     )
 
     live["traces"] = _trace_hits(tokens)
+    live["session_memory"] = session_hits(customer_id)
 
     sqlite_files = [str(config.DB_PATH), str(config.DB_PATH) + "-wal"]
     chroma_files = [os.path.join(r, f) for r, _, fs in os.walk(config.CHROMA_DIR) for f in fs]

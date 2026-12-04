@@ -347,11 +347,14 @@ class PrivacyOpsAgent:
                 "plan_hash": hashlib.sha256(json.dumps(sorted((p["aid"], p["action"]) for p in plan)).encode()).hexdigest(),
                 "action_counts": {a: sum(p["action"] == a for p in plan) for a in ACTIONS},
                 **extra}
-        body["receipt_hash"] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+        from residue import receipts
+        body_json = receipts.canonical(body)
+        body["receipt_hash"] = hashlib.sha256(body_json.encode()).hexdigest()
+        body["signature"] = receipts.sign(body["receipt_hash"])          # Ed25519 over receipt_hash
         with driver().session() as s:
-            s.run("CREATE (r:Receipt) SET r = $b, r.action_counts = $ac, r.pending_human_review = $pr",
-                  b={k: v for k, v in body.items() if k not in ("action_counts", "pending_human_review") and v is not None},
-                  ac=json.dumps(body["action_counts"]), pr=json.dumps(body.get("pending_human_review", [])))
+            s.run("CREATE (r:Receipt) SET r = $b, r.action_counts = $ac, r.pending_human_review = $pr, r.body_json = $bj",
+                  b={k: v for k, v in body.items() if v is not None and not isinstance(v, (dict, list))},
+                  ac=json.dumps(body["action_counts"]), pr=json.dumps(body.get("pending_human_review", [])), bj=body_json)
         return body
 
     # -- entry point --
@@ -387,6 +390,10 @@ class PrivacyOpsAgent:
             identifiers = ([row[k] for k in ("customer_id", "name", "email", "phone", "nickname", "address")]
                            + name_parts(row["name"], others)) if row else []
             account = row["account_id"] if row else None
+            # Session memory: live agent conversations holding the subject's identifiers are cleared.
+            from residue import support_agent
+            cleared = support_agent.clear_sessions_mentioning(identifiers, row["phone"], row["email"]) if row else []
+            result["session_memory"] = {"sessions_cleared": len(cleared), "principals": sorted(set(cleared))}
             shared_last = {last_name(n).lower() for n in others}
 
             def variant_leaks(text, row=row):
@@ -433,7 +440,10 @@ class PrivacyOpsAgent:
             pending = inferred.pending_review(ticket.customer_id)
         else:
             pending = []
-        result["receipt"] = self._receipt(ticket, plan, {"pending_human_review": pending})
+        extra = {"pending_human_review": pending}
+        if "session_memory" in result:
+            extra["covered_stores"] = {"session_memory": {"sessions_cleared": result["session_memory"]["sessions_cleared"]}}
+        result["receipt"] = self._receipt(ticket, plan, extra)
         result["log"], result["llm_calls"] = self.log, self.calls
         return result
 
