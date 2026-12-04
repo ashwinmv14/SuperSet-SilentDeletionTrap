@@ -1,0 +1,23 @@
+# Residue brand theme. Primary #2563EB, secondary #0F172A, tertiary #10B981, neutrals #FFFFFF / #F8FAFC.
+# Main area: white page, #F8FAFC surfaces, navy text. Sidebar: navy with white text and emerald accents.
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F8FAFC"
+textColor = "#0F172A"
+linkColor = "#2563EB"
+blueColor = "#2563EB"
+greenColor = "#10B981"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+dataframeHeaderBackgroundColor = "#F8FAFC"
+baseRadius = "medium"
+chartCategoricalColors = ["#2563EB", "#10B981", "#0F172A"]
+
+[theme.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#FFFFFF"
+primaryColor = "#10B981"
+borderColor = "#334155"
