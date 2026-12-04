@@ -9,6 +9,7 @@ import uuid
 import anthropic
 
 from residue import config, hook, stores
+from residue.graph import driver
 
 SYSTEM = (
     "You are a customer support agent for an online store, assisting support reps. "
@@ -79,13 +80,37 @@ class SupportAgent:
         return {"results": hits}
 
     # ---- loop --------------------------------------------------------------------------------
+    def _can_read_cached(self, aid: str) -> bool:
+        """A cached answer may only be served while the caller still has access to every account it was
+        derived from (its ACL label in the graph). If the caller has lost access to any of them, the entry
+        is stale and must not be served. This closes the read path that otherwise bypasses the ACL check
+        done by lookup_customer at read time."""
+        with driver().session() as s:
+            row = s.run("MATCH (a:Artifact {aid:$aid}) RETURN a.acl AS acl", aid=aid).single()
+        accounts = row["acl"] if row else []
+        if not accounts:
+            return True  # no account ACL label: nothing to restrict; the cache key already scopes by principal
+        d = stores.db()
+        ph = ",".join("?" * len(accounts))
+        have = d.execute(
+            f"SELECT count(*) FROM rep_account_access WHERE rep_id=? AND account_id IN ({ph})",
+            [self.principal, *accounts],
+        ).fetchone()[0]
+        return have == len(accounts)
+
     def ask(self, question: str) -> str:
         qhash = hashlib.sha256(question.strip().lower().encode()).hexdigest()
         cached = stores.db().execute(
-            "SELECT answer FROM response_cache WHERE question_hash=? AND principal=?", (qhash, self.principal)
+            "SELECT aid, answer FROM response_cache WHERE question_hash=? AND principal=?", (qhash, self.principal)
         ).fetchone()
         if cached:
-            return cached["answer"]
+            if self._can_read_cached(cached["aid"]):
+                return cached["answer"]
+            # Stale entry: the caller no longer has access to an account this answer was derived from.
+            # Drop it so it is never served again and a fresh (access-checked) answer is generated.
+            stores.db().execute("DELETE FROM response_cache WHERE aid=?", (cached["aid"],))
+            with driver().session() as s:
+                s.run("MATCH (a:Artifact {aid:$aid}) DETACH DELETE a", aid=cached["aid"])
 
         payload = {"session_id": self.session_id, "principal": self.principal}
         user_aid = hook.write("chat_log", "chat_turn", question, payload={**payload, "role": "user"})
