@@ -34,7 +34,7 @@ REPS = ["rep_a", "rep_b", "rep_c"]
 # ---- world helpers ---------------------------------------------------------------------------------
 def reset_world():
     snapshot.restore("seeded")
-    for k in ["agents", "chat", "last_result", "graph_before", "graph_after", "planted"]:
+    for k in ["agents", "chat", "last_result", "graph_before", "graph_after", "planted"]:  # "compare" is kept
         st.session_state.pop(k, None)
 
 
@@ -112,41 +112,209 @@ def account_artifacts(acc: str) -> list[dict]:
             ORDER BY store, aid""", acc=acc).data()
 
 
-def graph_data(cid: str, aids: set | None = None) -> dict:
-    """Subject node, its artifacts (or the given artifact set), and edges among them. IDs only."""
+SHAPES = {"customer_db": "database", "orders": "hexagon", "chat_log": "box", "memory": "ellipse", "vector": "dot",
+          "response_cache": "diamond", "traces": "triangle"}
+EDGE_COLORS = {"derived": "#888888", "identifier": "#1f77b4", "lineage": "#2ca02c", "inferred": "#d62728"}
+LEGEND = ("**Shapes:** database = customer row, hexagon = order event, box = chat turn, ellipse = memory note, "
+          "dot = embedding, diamond = cached answer, triangle = trace span. **Edges:** grey = derived (DERIVED_INTO), "
+          "blue = identifier mention, green = lineage mention, red = inferred mention. Left to right = derivation depth.")
+
+
+def graph_view(cid: str) -> dict:
+    """The subject's artifacts + descendants, plus one hop of parents from other customers (grey context), with
+    DERIVED_INTO depth per node. IDs, stores and statuses only."""
     sid = sid_of(cid)
-    if aids is None:
-        aids = {r["aid"] for r in subject_artifacts(cid)}
+    S = {r["aid"] for r in subject_artifacts(cid)}
     with driver().session() as s:
-        arts = s.run("MATCH (a:Artifact) WHERE a.aid IN $aids RETURN a.aid AS aid, a.store AS store", aids=list(aids)).data()
-        ment = s.run("MATCH (x:Subject {sid:$sid})-[m:MENTIONED_IN]->(a:Artifact) WHERE a.aid IN $aids "
-                     "RETURN a.aid AS aid, m.method AS method, m.confidence AS conf", sid=sid, aids=list(aids)).data()
-        der = s.run("MATCH (a:Artifact)-[:DERIVED_INTO]->(b:Artifact) WHERE a.aid IN $aids AND b.aid IN $aids "
-                    "RETURN a.aid AS a, b.aid AS b", aids=list(aids)).data()
+        P = {r["aid"] for r in s.run("MATCH (p:Artifact)-[:DERIVED_INTO]->(a:Artifact) WHERE a.aid IN $S AND NOT p.aid IN $S "
+                                      "RETURN DISTINCT p.aid AS aid", S=list(S))}
+        A = list(S | P)
+        arts = s.run("MATCH (a:Artifact) WHERE a.aid IN $A OPTIONAL MATCH (x:Subject)-[:MENTIONED_IN]->(a) "
+                     "RETURN a.aid AS aid, a.store AS store, collect(x.sid) AS sids", A=A).data()
+        ment = s.run("MATCH (:Subject {sid:$sid})-[m:MENTIONED_IN]->(a:Artifact) WHERE a.aid IN $S "
+                     "RETURN a.aid AS aid, m.method AS method, m.confidence AS conf", sid=sid, S=list(S)).data()
+        der = s.run("MATCH (a:Artifact)-[:DERIVED_INTO]->(b:Artifact) WHERE a.aid IN $A AND b.aid IN $A "
+                    "RETURN a.aid AS a, b.aid AS b", A=A).data()
         subj = s.run("MATCH (x:Subject {sid:$sid}) RETURN count(x) AS n", sid=sid).single()["n"] > 0
+    parents = {}
+    for e in der:
+        parents.setdefault(e["b"], []).append(e["a"])
+    memo = {}
+
+    def depth(a, seen=()):
+        if a not in memo:
+            ps = [p for p in parents.get(a, []) if p not in seen]
+            memo[a] = 0 if not ps else 1 + max(depth(p, seen + (a,)) for p in ps)
+        return memo[a]
     for a in arts:
-        a["status"] = store_status(a["aid"], a["store"], sid)
-    return {"sid": sid, "subject_exists": subj, "artifacts": arts, "mentions": ment, "derived": der,
-            "missing": sorted(aids - {a["aid"] for a in arts})}
+        a.update(depth=depth(a["aid"]), jane=a["aid"] in S, others=len([x for x in a["sids"] if x != sid]),
+                 status=store_status(a["aid"], a["store"], sid))
+        del a["sids"]
+    roots = sorted(a for a in S if not any(p in S for p in parents.get(a, [])))
+    return {"cid": cid, "sid": sid, "subject_exists": subj, "artifacts": arts, "mentions": ment, "derived": der,
+            "roots": roots}
 
 
-COLORS = {"identifier": "#1f77b4", "lineage": "#2ca02c", "inferred": "#d62728"}
+def refresh_view(v: dict) -> dict:
+    """Same nodes and edges as v, with store statuses and the subject node re-read now."""
+    with driver().session() as s:
+        subj = s.run("MATCH (x:Subject {sid:$sid}) RETURN count(x) AS n", sid=v["sid"]).single()["n"] > 0
+    arts = [{**a, "status": store_status(a["aid"], a["store"], v["sid"])} for a in v["artifacts"]]
+    return {**v, "artifacts": arts, "subject_exists": subj}
 
 
-def render_graph(g: dict, height: int = 450):
+def render_view(v: dict, colors: dict | None = None, show_direct: bool = False, extra: list | None = None,
+                height: int = 480):
     net = Network(height=f"{height}px", width="100%", directed=True, cdn_resources="in_line")
-    if g["subject_exists"]:
-        net.add_node("subject", label=f"subject {g['sid'][:8]}", color="#ff7f0e", shape="star", size=25)
-    for a in g["artifacts"]:
-        gone = a["status"].startswith("gone") or a["status"].startswith("shredded")
-        net.add_node(a["aid"], label=a["aid"], title=f"{a['store']} | {a['status']}",
-                     color="#cccccc" if gone else "#9ecae1", shape="box")
-    for m in g["mentions"]:
-        if g["subject_exists"]:
-            net.add_edge("subject", m["aid"], label=f"{m['method']} {m['conf']}", color=COLORS.get(m["method"], "#999"))
-    for e in g["derived"]:
-        net.add_edge(e["a"], e["b"], label="derived", color="#999999", dashes=True)
+    net.set_options(json.dumps({"layout": {"hierarchical": {"enabled": True, "direction": "LR", "sortMethod": "directed",
+                                                            "levelSeparation": 190, "nodeSpacing": 70}},
+                                "physics": {"enabled": False}, "edges": {"smooth": False, "font": {"size": 9}},
+                                "nodes": {"font": {"size": 10}}}))
+    net.add_node("subject", label=f"subject {v['sid'][:8]}" + ("" if v["subject_exists"] else "\n(node erased)"),
+                 color="#ff7f0e" if v["subject_exists"] else "#f5d0a9", shape="star", size=22, level=0)
+    for a in v["artifacts"]:
+        gone = a["status"].startswith(("gone", "shredded"))
+        c = (colors or {}).get(a["aid"]) or ("#eeeeee" if gone else "#9ecae1" if a["jane"] else "#dddddd")
+        net.add_node(a["aid"], label=f"{a['store']}\n{a['aid']}", title=f"{a['store']} | {a['status']}",
+                     color=c, shape=SHAPES.get(a["store"], "box"), level=a["depth"] + 1, size=14)
+    mentions = {m["aid"]: m for m in v["mentions"]}
+    for aid in v["roots"]:
+        m = mentions.get(aid, {"method": "lineage"})
+        net.add_edge("subject", aid, label=m["method"], color=EDGE_COLORS.get(m["method"], "#999"))
+    if show_direct:
+        for aid, m in mentions.items():
+            if aid not in v["roots"]:
+                net.add_edge("subject", aid, label=m["method"], color=EDGE_COLORS.get(m["method"], "#999"), dashes=True)
+    for e in v["derived"]:
+        net.add_edge(e["a"], e["b"], color=EDGE_COLORS["derived"])
+    top = max([a["depth"] for a in v["artifacts"]] + [0]) + 2
+    for x in extra or []:
+        net.add_node(x["id"], label=x["label"], color=x["color"], shape="square", level=top, size=14)
     components.html(net.generate_html(), height=height + 20)
+
+
+# ---- compare methods ----------------------------------------------------------------------------------------
+GREEN, RED, AMBER, GREY = "#2ca02c", "#d62728", "#ff9f1c", "#c7c7c7"
+
+
+def subject_in(text: str | None, cid: str) -> bool:
+    if not text:
+        return False
+    from residue.identifiers import email_in, phone_in
+    import re
+    f = fixture()[cid]
+    return (any(t in text for t in f["tokens"]) or email_in(text, f["pii"][0]) or phone_in(text, f["tokens"][0])
+            or any(re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, re.I) for w in (cid, f["name"])))
+
+
+def _chroma_queue_hits(cid: str) -> dict:
+    """Chroma write-ahead-log rows (embeddings_queue) whose document still holds the subject: {embedding id: hits}."""
+    import sqlite3
+    p = config.CHROMA_DIR / "chroma.sqlite3"
+    if not p.exists():
+        return {}
+    out = {}
+    con = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    try:
+        for rid, md in con.execute("SELECT id, metadata FROM embeddings_queue"):
+            doc = (json.loads(md) if md else {}).get("chroma:document")
+            if subject_in(doc, cid):
+                out[rid] = out.get(rid, 0) + 1
+    finally:
+        con.close()
+    return out
+
+
+POLICY = "mixed; deleted/shredded by policy (chat, cache and traces are not rewritten): other customer's copy lost"
+
+
+def _trace_text(aid: str) -> str:
+    """Readable (decryptable) fields of a trace span, joined; in memory only."""
+    for line in config.TRACES_PATH.read_text().splitlines():
+        sp = json.loads(line)
+        if sp["aid"] == aid:
+            return "\n".join(t for f in sp["fields"].values()
+                             if (t := f["plain"] if "plain" in f else keys.decrypt(f["ct"], f["enc_sids"])))
+    return ""
+
+
+def classify(v: dict, cid: str, scan: dict) -> tuple[dict, dict, list]:
+    """Per-artifact colour after an ERASE, from the pre-ERASE view v. Returns (colors, reasons, extra on-disk nodes)."""
+    colors, reasons = {}, {}
+    queue = _chroma_queue_hits(cid)
+    # Only memory notes, and embeddings of memory notes, can be rewritten to keep other customers' data.
+    store_of = {a["aid"]: a["store"] for a in v["artifacts"]}
+    note_children = {e["b"] for e in v["derived"] if store_of.get(e["a"]) == "memory"}
+    rebuildable = {a["aid"] for a in v["artifacts"] if a["store"] == "memory"
+                   or (a["store"] == "vector" and a["aid"] in note_children)}
+    for a in v["artifacts"]:
+        stt = store_status(a["aid"], a["store"], v["sid"])
+        gone = stt.startswith(("gone", "shredded"))
+        if not a["jane"]:
+            c, r = (AMBER, "other customer's record destroyed") if gone else (GREY, "not this subject's data, untouched")
+        elif not a["others"]:
+            c, r = (GREEN, "shredded" if stt.startswith("shredded") else "removed") if gone else (RED, "still present")
+        elif gone and a["aid"] in rebuildable:
+            c, r = AMBER, "shared note/embedding deleted: other customers lost data that could have been kept"
+        elif gone:
+            c, r = GREEN, POLICY
+        elif subject_in(inferred.artifact_text(a["aid"], a["store"]) if a["store"] != "traces" else _trace_text(a["aid"]), cid):
+            c, r = RED, "still holds the subject"
+        else:
+            c, r = GREEN, "kept for other customers, no trace of the subject" if a["store"] == "traces" \
+                else "rebuilt without the subject"
+        if a["store"] == "vector" and c != RED and a["aid"] in queue:
+            c, r = RED, "deleted via API but still on disk (Chroma write-ahead log)"
+        colors[a["aid"]], reasons[a["aid"]] = c, r
+    extra = []
+    raw = scan["raw_bytes_on_disk"]
+    red_in = lambda stores_: any(colors[a["aid"]] == RED and a["store"] in stores_ for a in v["artifacts"])  # noqa: E731
+    if raw.get("chroma dir", 0) and not red_in(("vector",)):
+        extra.append({"id": "disk_chroma", "label": "on disk: Chroma", "color": RED})
+    if raw.get("residue.db (all SQLite stores)", 0) and not red_in(("customer_db", "orders", "chat_log", "memory",
+                                                                     "response_cache")):
+        extra.append({"id": "disk_sqlite", "label": "on disk: SQLite", "color": RED})
+    if raw.get("traces.jsonl", 0) and not red_in(("traces",)):
+        extra.append({"id": "disk_traces", "label": "on disk: traces", "color": RED})
+    return colors, reasons, extra
+
+
+def run_compare(cid: str, progress) -> dict:
+    out = {}
+    methods = ["M1", "M2", "Residue"]
+    for i, m in enumerate(methods):
+        progress.progress(i / 3, text=f"{m}: restoring the UI world and running ERASE({cid})...")
+        snapshot.restore("seeded")
+        v = graph_view(cid)
+        calls = []
+        if m == "M1":
+            baselines.m1_erase(cid)
+        elif m == "M2":
+            baselines.m2_erase(cid)
+        else:
+            agent = privacy_ops.PrivacyOpsAgent()
+            agent.handle(privacy_ops.Ticket(f"CMP-{uuid.uuid4().hex[:6]}", "ERASE", customer_id=cid))
+            calls = agent.calls
+        progress.progress((i + 0.7) / 3, text=f"{m}: running the Verifier...")
+        scan = verifier.scan(cid)
+        colors, reasons, extra = classify(v, cid, scan)
+        allc = list(colors.values()) + [x["color"] for x in extra]
+        n = {"green": allc.count(GREEN), "red": allc.count(RED), "amber": allc.count(AMBER), "grey": allc.count(GREY)}
+        n["policy_collateral"] = sum(r_ == POLICY for r_ in reasons.values())
+        if n["red"]:
+            verdict = f"Not erased: {n['red']} copies of {cid}'s data remain" + (
+                f"; also destroyed {n['amber']} artifact(s) holding other customers' data." if n["amber"] else ".")
+        elif n["amber"]:
+            verdict = f"Erased, but destroyed {n['amber']} artifact(s) holding other customers' data."
+        else:
+            verdict = f"Erased: no copy of {cid}'s data found; every rebuildable shared note kept."
+        out[m] = {"view": refresh_view(v), "colors": colors, "reasons": reasons, "extra": extra, "counts": n,
+                  "verdict": verdict, "verifier": {"live_total": scan["live_total"], "raw_total": scan["raw_total"]},
+                  "served_models": sorted({c["served_model"] for c in calls})}
+    progress.progress(1.0, text="Restoring the UI world...")
+    reset_world()
+    progress.empty()
+    return out
 
 
 def verify_revoke(rep: str, acc: str) -> dict:
@@ -230,7 +398,8 @@ if st.session_state.get("planted"):
     st.sidebar.write("Planted (IDs only):")
     st.sidebar.dataframe(st.session_state["planted"], hide_index=True)
 
-tabs = st.tabs(["Chat", "Privacy ticket", "Lineage graph", "What do you have?", "Review queue", "Receipts", "Benchmark"])
+tabs = st.tabs(["Chat", "Privacy ticket", "Lineage graph", "Compare methods", "What do you have?", "Review queue",
+                "Receipts", "Benchmark"])
 
 # ---- chat -------------------------------------------------------------------------------------------------
 with tabs[0]:
@@ -275,7 +444,7 @@ with tabs[1]:
                     st.warning(f"{cid} is already erased in this world. Reset the world to start again.")
                     st.stop()
                 before = subject_artifacts(cid)
-                st.session_state["graph_before"] = (cid, graph_data(cid))
+                st.session_state["graph_before"] = (cid, graph_view(cid))
                 if method == "M1":
                     res["executed"] = baselines.m1_erase(cid)
                 elif method == "M2":
@@ -295,9 +464,7 @@ with tabs[1]:
                 res["artifacts"] = [{"aid": b["aid"], "store": b["store"], "linked_by": b["method"],
                                      "confidence": b.get("confidence"), "action": action.get(b["aid"], "-"),
                                      "after": store_status(b["aid"], b["store"], sid)} for b in before]
-                all_aids = {b["aid"] for b in before}
-                st.session_state["graph_before"] = (cid, st.session_state["graph_before"][1])
-                st.session_state["graph_after"] = (cid, graph_data(cid, all_aids))
+                st.session_state["graph_after"] = (cid, refresh_view(st.session_state["graph_before"][1]))
                 scan = verifier.scan(cid)
                 res["verification"] = {"live_total": scan["live_total"], "live_copies": scan["live_copies"],
                                        "variant_copies": scan["variant_copies"],
@@ -344,24 +511,66 @@ with tabs[1]:
 
 # ---- lineage graph ---------------------------------------------------------------------------------------
 with tabs[2]:
+    st.markdown(LEGEND)
+    show_direct = st.toggle("Show direct mentions", value=False,
+                            help="Off: the subject connects only to root artifacts; propagation follows derived edges.")
     if st.session_state.get("graph_before"):
         cid_b, gb = st.session_state["graph_before"]
         _, ga = st.session_state["graph_after"]
-        st.write(f"Last ERASE ticket, subject {cid_b}. Edge colours: identifier = blue, lineage = green, inferred = red. "
-                 "Grey boxes: data gone from its store (or key shredded).")
+        st.write(f"Last ERASE ticket, subject {cid_b}. Light grey nodes: data gone from its store (or key shredded).")
         c1, c2 = st.columns(2)
         with c1:
-            st.write("Before"); render_graph(gb)
+            st.write("Before"); render_view(gb, show_direct=show_direct)
         with c2:
-            st.write("After"); render_graph(ga)
-            if ga["missing"]:
-                st.caption(f"{len(ga['missing'])} artifact node(s) removed from the graph")
+            st.write("After"); render_view(ga, show_direct=show_direct)
     st.write("Current lineage for a subject:")
     g_cid = st.selectbox("Subject", customer_ids(), key="graph_cid")
-    render_graph(graph_data(g_cid))
+    render_view(graph_view(g_cid), show_direct=show_direct)
+
+# ---- compare methods --------------------------------------------------------------------------------------
+with tabs[3]:
+    c_cid = st.selectbox("Subject", customer_ids(), index=0, key="cmp_cid")
+    st.caption("Runs ERASE three times on fresh restores of the UI world (M1, M2, Residue), runs the Verifier after each, "
+               "then restores the UI world. Residue makes LLM calls. Green = handled correctly; red = should be gone but "
+               "still present (live, or on disk); amber = another customer's data destroyed; grey = not this subject's "
+               "data, correctly untouched.")
+    if st.button("Run comparison"):
+        st.session_state["compare"] = (c_cid, run_compare(c_cid, st.progress(0.0, text="Starting...")))
+    if st.session_state.get("compare"):
+        cc, cmp = st.session_state["compare"]
+        st.write(f"Subject {cc}")
+        st.markdown(LEGEND)
+        cols = st.columns(3)
+        for col, (m, r) in zip(cols, cmp.items()):
+            with col:
+                st.write(f"**{m}**")
+                render_view(r["view"], colors=r["colors"], extra=r["extra"], height=520)
+                n = r["counts"]
+                st.write(f"green {n['green']} | red {n['red']} | amber {n['amber']} | grey {n['grey']}")
+                if n["policy_collateral"]:
+                    st.caption(f"{n['policy_collateral']} green item(s) were mixed chat/cache/trace artifacts deleted or "
+                               "shredded by policy; the other customer's copy in them is lost too.")
+                st.write(r["verdict"])
+                with st.expander("Per-artifact outcome"):
+                    st.dataframe([{"aid": a, "outcome": r["reasons"][a]} for a in r["reasons"]]
+                                 + [{"aid": x["id"], "outcome": "raw bytes on disk, not attributable to one artifact"}
+                                    for x in r["extra"]], hide_index=True)
+    files = sorted(glob.glob(str(config.ROOT / "runs" / "benchmark_*.json")))
+    if files:
+        import pandas as pd
+        b = json.load(open(files[-1]))
+        es, rs = b["erase_summary"], b["revoke_summary"]
+        pctf = lambda x: round(100 * x[0] / x[1], 1) if x[1] else 0.0  # noqa: E731
+        df = pd.DataFrame({name: {"residue live (% subjects)": pctf(es[k]["subjects_with_live_residue"]),
+                                  "residue on disk (% subjects)": pctf(es[k]["subjects_with_raw_disk_residue"]),
+                                  "shared notes kept (%)": pctf(es[k]["utility_retained"]),
+                                  "revoked access served (% pairs)": pctf(rs[k]["still_served"])}
+                           for name, k in [("M1", "M1"), ("M2", "M2"), ("Residue", "M3")]})
+        st.write(f"20-subject benchmark, saved run {os.path.basename(files[-1])}")
+        st.bar_chart(df, stack=False)
 
 # ---- what do you have ------------------------------------------------------------------------------------
-with tabs[3]:
+with tabs[4]:
     w_cid = st.selectbox("Person", customer_ids(), key="what_cid")
     rows = subject_artifacts(w_cid)
     sid = sid_of(w_cid)
@@ -380,7 +589,7 @@ with tabs[3]:
         st.write(f"Pending human review for {w_cid}: {len(pend)} item(s)")
 
 # ---- review queue -----------------------------------------------------------------------------------------
-with tabs[4]:
+with tabs[5]:
     st.write("Pending human review (inferred references with confidence 0.5-0.8). "
              "Approve = add the inferred edge and erase the artifact (and its descendants). Dismiss = record the decision.")
     pend = review_rows()
@@ -404,7 +613,7 @@ with tabs[4]:
         st.dataframe([r for r in done if r["status"] != "pending"], hide_index=True)
 
 # ---- receipts ----------------------------------------------------------------------------------------------
-with tabs[5]:
+with tabs[6]:
     rs = receipts()
     st.write(f"{len(rs)} receipt(s) in this world's graph (hashes, counts and IDs only).")
     for r in rs:
@@ -412,7 +621,7 @@ with tabs[5]:
             st.json(r)
 
 # ---- benchmark --------------------------------------------------------------------------------------------
-with tabs[6]:
+with tabs[7]:
     files = sorted(glob.glob(str(config.ROOT / "runs" / "benchmark_*.json")))
     if not files:
         st.info("No runs/benchmark_*.json found.")
