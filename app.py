@@ -560,20 +560,25 @@ with tabs[0]:
     if ident not in agents:
         agents[ident] = SupportAgent(ident)
         chat[ident] = []
-    for role, msg in chat[ident]:
-        st.chat_message(role).write(msg)
+    # Messages go in a container placed above the input: inside a container, st.chat_input renders inline where it is
+    # called, so anything written after it (the new turn) would otherwise appear below the input box.
+    history = st.container()
+    with history:
+        for role, msg in chat[ident]:
+            st.chat_message(role).write(msg)
     q = st.chat_input(f"Message the Support Agent as {ident}")
     if q:
         chat[ident].append(("user", q))
-        st.chat_message("user").write(q)
-        try:
-            a = agents[ident].ask(q)
-        except ModelRefusal as e:
-            a = f"[model refused: {e}]"
-        chat[ident].append(("assistant", a))
-        st.chat_message("assistant").write(a)
-        c = agents[ident].calls[-1] if agents[ident].calls else {}
-        st.caption(f"served by {c.get('served_model')} (requested {c.get('requested_model')})")
+        with history:
+            st.chat_message("user").write(q)
+            try:
+                a = agents[ident].ask(q)
+            except ModelRefusal as e:
+                a = f"[model refused: {e}]"
+            chat[ident].append(("assistant", a))
+            st.chat_message("assistant").write(a)
+            c = agents[ident].calls[-1] if agents[ident].calls else {}
+            st.caption(f"served by {c.get('served_model')} (requested {c.get('requested_model')})")
 
 # ---- privacy ticket ----------------------------------------------------------------------------------------
 with tabs[1]:
