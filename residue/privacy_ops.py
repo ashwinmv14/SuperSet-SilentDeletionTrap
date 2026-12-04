@@ -144,21 +144,34 @@ PLAN_SCHEMA = {
 }
 
 REBUILD_SYSTEM = ("You rewrite customer-support memory notes. Use ONLY the facts in the source records given. "
-                  "Do not add facts. Write one concise note (2-4 sentences). Output only the note text.")
-# Strict rule: the rebuild sees only sources that do not mention the erased customer (no redacted original), so no
-# non-identifier fact about the erased customer can reach the rebuilt note, and lineage records every input.
+                  "Do not add facts. One source is the original note with an erased customer's details replaced by "
+                  "[removed]: keep the shared context (the incident, place, order issue) and the facts about the "
+                  "remaining customers, but never mention, hint at or refer to the erased customer, and never write "
+                  "[removed]. Write one concise note (2-4 sentences). Output only the note text.")
+
+REDACTED = "[removed]"
+
+RESIDUAL_SYSTEM = ("You audit a rebuilt customer-support memory note after one customer was erased. You get the ORIGINAL "
+                   "note with the erased customer's identifiers replaced by [removed], and the REBUILT note. Count the "
+                   "statements in the REBUILT note that convey anything about the erased customer: facts that in the "
+                   "original applied only to [removed], or any reference to them (e.g. 'another customer', 'a second "
+                   "person', 'their household member'). Facts that the original states about the remaining customers, "
+                   "including a shared incident stated about a remaining customer, do not count.")
+
+RESIDUAL_SCHEMA = {"type": "object", "properties": {"statements_about_erased": {"type": "integer"}},
+                   "required": ["statements_about_erased"], "additionalProperties": False}
 
 
-def _tokens(name: str | None) -> list[str]:
-    return [t for t in re.split(r"[\s.,'-]+", name or "") if t]
+def _name_tokens(name: str | None) -> list[str]:
+    return [t for t in re.split(r"[\s.,'-]+", name or "") if len(t) >= 3]
 
 
 def name_parts(name: str | None, other_names=()) -> list[str]:
-    """First/last name tokens (3+ chars), so 'Jane' alone is caught in the rebuild leak check, not only 'Jane Doe'.
-    Tokens that also appear in any OTHER customer's name are skipped (e.g. one customer's first name is another's
-    surname), so the check never flags a remaining customer's own name."""
-    taken = {t.lower() for n in other_names for t in _tokens(n)}
-    return [t for t in _tokens(name) if len(t) >= 3 and t.lower() not in taken]
+    """First/last name tokens (3+ chars), so 'Jane' alone is caught, not only 'Jane Doe'. Tokens that appear in any
+    other customer's name are dropped: redacting or leak-flagging them would hit that other customer (e.g. one
+    customer's first name is another's surname) and turn a valid rebuild into a hard delete."""
+    taken = {t.lower() for n in other_names for t in _name_tokens(n)}
+    return [t for t in _name_tokens(name) if t.lower() not in taken]
 
 
 def _ident_re(ident: str) -> str:
@@ -166,8 +179,16 @@ def _ident_re(ident: str) -> str:
     return r"(?<!\w)" + re.escape(ident) + r"(?!\w)"
 
 
+def redact(text: str, identifiers) -> str:
+    """Deterministically replace every identifier (case-insensitive, whole token, longest first) with [removed]."""
+    for ident in sorted({i for i in identifiers if i}, key=len, reverse=True):
+        text = re.sub(_ident_re(ident), REDACTED, text, flags=re.I)
+    return text
+
+
 def leaked_identifiers(text: str, identifiers) -> list[str]:
-    return [i for i in identifiers if i and re.search(_ident_re(i), text, re.I)]
+    found = [i for i in identifiers if i and re.search(_ident_re(i), text, re.I)]
+    return found + ([REDACTED] if REDACTED in text else [])
 
 
 class PrivacyOpsAgent:
@@ -235,7 +256,8 @@ class PrivacyOpsAgent:
         return None
 
     def _rebuild(self, note: dict, embeddings: list[dict], sid: str, identifiers: list[str]) -> dict:
-        """Regenerate a mixed note from its remaining parents only; re-embed; re-link; verify erased identifiers absent."""
+        """Regenerate a mixed note from its remaining parents plus a redacted copy of the original; verify (identifier
+        check + residual-fact audit); re-embed; re-link, recording the redacted input as a REBUILT_FROM edge."""
         with driver().session() as s:
             remaining = [r["aid"] for r in s.run(
                 "MATCH (p:Artifact)-[:DERIVED_INTO]->(:Artifact {aid:$aid}) "
@@ -245,18 +267,53 @@ class PrivacyOpsAgent:
         sources = [(a, t) for a, t in sources if t]
         if not sources:
             return {"aid": note["aid"], "result": "fallback_hard_delete", "why": "no remaining parents"}
-        prompt = "Source records:\n" + "\n".join(f"[{a}] {t}" for a, t in sources)
+        # The chat turn that carried the shared context also names the erased subject, so it is excluded from
+        # `remaining`; without this the rebuilt note keeps only the other customers' DB rows and loses the incident.
+        original = self._source_text(note["aid"])
+        context = [(f"{note['aid']} original, erased customer redacted", redact(original, identifiers))] if original else []
+        prompt = "Source records:\n" + "\n".join(f"[{a}] {t}" for a, t in sources + context)
         new_text = self._call("rebuild", system=REBUILD_SYSTEM, messages=[{"role": "user", "content": prompt}]).strip()
         leaked = leaked_identifiers(new_text, identifiers)
         if leaked:
             return {"aid": note["aid"], "result": "fallback_hard_delete",
                     "why": f"{len(leaked)} erased-subject identifiers present in regenerated text"}
+        # Check 2: non-identifier facts about the erased customer ("she was double-charged") cannot be caught by the
+        # identifier check. An LLM audit compares the rebuilt note with the REDACTED original only (no erased
+        # personal data leaves the process). Fail closed: any finding or an unparseable answer -> hard delete.
+        residual = None
+        if context:
+            residual = self._residual_facts(context[0][1], new_text)
+            if residual != 0:
+                return {"aid": note["aid"], "result": "fallback_hard_delete",
+                        "why": "residual-fact check failed" if residual is None
+                        else f"residual-fact check: {residual} statements about the erased customer"}
         info = hook.rewrite(note["aid"], new_text, parents=[a for a, _ in sources])
         for e in embeddings:
             hook.rewrite(e["aid"], new_text, parents=[note["aid"]], payload={"source": note["aid"]})
+        if context:
+            # Lineage for the redacted input: the note was rebuilt from a redacted copy of its own previous version.
+            # A separate edge type (not DERIVED_INTO) so descendant queries are unchanged; content-free properties.
+            with driver().session() as s:
+                s.run("MATCH (a:Artifact {aid:$aid}) CREATE (a)-[:REBUILT_FROM {context:'redacted_original', "
+                      "context_sha:$sha, identifiers_redacted:$n, residual_statements:$r, ts:$ts}]->(a)",
+                      aid=note["aid"], sha=hashlib.sha256(context[0][1].encode()).hexdigest()[:12],
+                      n=len({i for i in identifiers if i and re.search(_ident_re(i), original, re.I)}),
+                      r=residual, ts=datetime.now(timezone.utc).isoformat())
         return {"aid": note["aid"], "result": "rebuilt", "parents_used": [a for a, _ in sources],
+                "redacted_context": bool(context), "residual_statements": residual,
                 "embeddings_reembedded": [e["aid"] for e in embeddings], "subjects_after": len(info["subjects"]),
                 "acl_after": info["acl"], "text_sha": hashlib.sha256(new_text.encode()).hexdigest()[:12]}
+
+    def _residual_facts(self, redacted_original: str, rebuilt: str) -> int | None:
+        """Number of statements in the rebuilt note about the erased customer, or None if the audit failed."""
+        try:
+            text = self._call("residual_check", system=RESIDUAL_SYSTEM, messages=[{"role": "user", "content":
+                              f"ORIGINAL (redacted):\n{redacted_original}\n\nREBUILT:\n{rebuilt}"}],
+                              output_config={"format": {"type": "json_schema", "schema": RESIDUAL_SCHEMA}})
+            n = json.loads(text)["statements_about_erased"]
+            return n if isinstance(n, int) and n >= 0 else None
+        except (ValueError, KeyError, TypeError):
+            return None
 
     def _crypto_shred(self, sid: str, span_aids: list[str]) -> dict:
         destroyed = keys.destroy(sid)
@@ -370,7 +427,7 @@ class PrivacyOpsAgent:
             sid = hook.subject_id(ticket.customer_id)
             row = stores.db().execute("SELECT * FROM customers WHERE customer_id=?", (ticket.customer_id,)).fetchone()
             others = [r[0] for r in stores.db().execute("SELECT name FROM customers WHERE customer_id != ?",
-                                                        (ticket.customer_id,))]
+                                                         (ticket.customer_id,))]
             identifiers = ([row[k] for k in ("customer_id", "name", "email", "phone", "nickname", "address")]
                            + name_parts(row["name"], others)) if row else []
             account = row["account_id"] if row else None

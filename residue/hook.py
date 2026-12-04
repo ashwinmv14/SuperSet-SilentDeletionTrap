@@ -158,7 +158,8 @@ def rewrite(aid: str, text: str, parents, payload: dict | None = None) -> dict:
     sids = {subject_id(c) for c in cids} | parent_sids
     accounts = sorted(set(_accounts_for(cids)) | parent_accounts)
     if store == "memory":
-        stores.db().execute("UPDATE memory SET content=? WHERE aid=?", (text, aid))
+        stores.db().execute("UPDATE memory SET content=?, customer_ids=? WHERE aid=?",
+                            (text, ",".join(sorted(cids)), aid))  # Block 4 column, read by the M2 baseline
     elif store == "vector":
         stores.vectors().delete(ids=[aid])
         stores.vectors().add(ids=[aid], documents=[text], metadatas=[
