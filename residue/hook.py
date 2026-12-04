@@ -42,16 +42,28 @@ def _accounts_for(customer_ids) -> list[str]:
     return sorted(r[0] for r in stores.db().execute(q, list(customer_ids)))
 
 
-def _parent_subjects(parents) -> set[str]:
-    """Derived artifacts inherit their parents' subjects (sids) from the graph."""
+PARENT_LINEAGE = """
+MATCH (p:Artifact) WHERE p.aid IN $parents
+OPTIONAL MATCH (s:Subject)-[:MENTIONED_IN]->(p)
+RETURN p.acl AS acl, collect(DISTINCT s.sid) AS sids
+"""
+
+
+def _parent_lineage(parents) -> tuple[set[str], set[str]]:
+    """Derived artifacts inherit their parents' subjects (sids) AND account labels (acl) from the graph.
+
+    The acl is a list of accounts; a reader needs access to every account in it. So the union of the parents'
+    accounts is the most restrictive label, matching RESIDUE_PLAN.md section 4.2. Without inheriting accounts,
+    an answer that names a customer only by first name gets the subject edge but no Account edge, and
+    REVOKE(rep, account) cannot find it."""
     if not parents:
-        return set()
+        return set(), set()
+    sids, accounts = set(), set()
     with driver().session() as s:
-        rows = s.run(
-            "MATCH (s:Subject)-[:MENTIONED_IN]->(p:Artifact) WHERE p.aid IN $parents RETURN DISTINCT s.sid AS sid",
-            parents=list(parents),
-        )
-        return {r["sid"] for r in rows}
+        for r in s.run(PARENT_LINEAGE, parents=list(parents)):
+            sids.update(r["sids"])
+            accounts.update(r["acl"] or [])
+    return sids, accounts
 
 
 def _store_write(store: str, aid: str, text: str, payload: dict, customer_ids: set[str]):
@@ -101,8 +113,9 @@ def write(store: str, kind: str, text: str, payload: dict | None = None,
     cids = set(customer_ids)
     if store != "customer_db":
         cids |= detect_customers(text)
-    sids = {subject_id(c) for c in cids} | _parent_subjects(parents)
-    accounts = _accounts_for(cids)
+    parent_sids, parent_accounts = _parent_lineage(parents)
+    sids = {subject_id(c) for c in cids} | parent_sids
+    accounts = sorted(set(_accounts_for(cids)) | parent_accounts)
     sensitivity = "personal" if sids else "none"
 
     _store_write(store, aid, text, payload, cids)
