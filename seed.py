@@ -5,7 +5,7 @@ import shutil
 
 from faker import Faker
 
-from residue import config, hook, stores
+from residue import acl, config, hook, stores
 from residue.graph import driver
 
 FORCED_NAMES = ["Jane Doe", "Lee Park"]  # stable names for the demo; the rest come from Faker
@@ -60,6 +60,7 @@ def seed(n_customers: int = 50, seed_value: int = 42) -> dict:
                 s.run("MERGE (p:Principal {pid:$p, role:'rep'}) MERGE (a:Account {acc_id:$a}) "
                       "MERGE (p)-[:CAN_READ]->(a)", p=rep, a=acc)
 
+    acl.refresh()  # customer rows were written before principals existed; materialize their readers labels now
     config.CANARIES_PATH.write_text(json.dumps(canaries, indent=2))
     return canaries
 

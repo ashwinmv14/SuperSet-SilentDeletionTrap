@@ -69,7 +69,7 @@ def main():
     record.update(lineage=rows, scan_before=before)
 
     log.line("\n== 4. ERASE(subject)")
-    deleted = privacy_ops.erase(SUBJECT)
+    deleted = privacy_ops.hard_delete_all(SUBJECT)
     log.line(f"  hard-deleted {len(deleted)} artifacts")
     record["erased_aids"] = [d["aid"] for d in deleted]
 

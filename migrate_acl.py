@@ -1,7 +1,7 @@
 """One-off backfill: apply ACL inheritance (hook.py fix) to an already-built world without re-running the LLM.
 
 For every artifact, acl := its own accounts UNION the acl of every ancestor (via DERIVED_INTO), and an
-(Account)-[:CONTAINS]->(Artifact) edge exists for each account in the acl. Iterates to a fixed point, so it does not
+(Account)-[:CONTAINS]->(Artifact) edge exists for each account in the acl, and `readers` is recomputed. Iterates to a fixed point, so it does not
 depend on created_at ordering. Touches only the Neo4j graph; store contents are unchanged.
 
 Usage:
@@ -10,7 +10,7 @@ Usage:
 """
 import sys
 
-from residue import snapshot
+from residue import acl as acl_mod, snapshot
 from residue.graph import driver
 
 
@@ -34,6 +34,9 @@ def backfill_acl() -> dict:
             s.run("UNWIND $rows AS r MATCH (a:Artifact {aid:r.aid}) SET a.acl = r.acl "
                   "WITH a, r UNWIND r.acl AS acc MERGE (x:Account {acc_id:acc}) MERGE (x)-[:CONTAINS]->(a)",
                   rows=updates)
+    # Block 3: `readers` is materialized from `acl`, so recompute it for every artifact whose acl changed.
+    if updates:
+        acl_mod.refresh([u["aid"] for u in updates])
     return {"artifacts": len(acl), "derived_edges": len(edges), "artifacts_updated": len(updates)}
 
 

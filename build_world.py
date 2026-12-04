@@ -161,7 +161,7 @@ def main():
     original = snapshot.world_digest()
     path = snapshot.save(SNAPSHOT)
     log.line(f"  saved snapshot to {path}")
-    privacy_ops.erase(JANE)  # mutate the world so the restore has something to undo
+    privacy_ops.hard_delete_all(JANE)  # mutate the world so the restore has something to undo
     mutated = snapshot.world_digest()
     snapshot.restore(SNAPSHOT)
     restored = snapshot.world_digest()

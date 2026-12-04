@@ -1,5 +1,9 @@
 # REVOKE + ACL-aware cache read
 
+> **Status (after merging Block 3):** `revoke()` was removed as a duplicate of `PrivacyOpsAgent.handle()` for REVOKE
+> tickets; the read-time cache check is kept but opt-in (`check_cache_acl=True`) for benchmark fairness.
+> See README.md, "Review notes", items 4 and 5.
+
 Why this patch exists, what it changes, and how to test it.
 
 Applies on top of `fix/acl-inheritance`. The patch is `revoke-cache-acl.patch`:

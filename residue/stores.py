@@ -38,12 +38,24 @@ def db() -> sqlite3.Connection:
     return _db
 
 
+_ef = None
+
+
+def embedding_fn():
+    global _ef
+    if _ef is None:
+        _ef = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=config.EMBED_MODEL)
+    return _ef
+
+
+def chroma_client():
+    return chromadb.PersistentClient(path=str(config.CHROMA_DIR))
+
+
 def vectors():
     global _collection
     if _collection is None:
-        client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
-        ef = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=config.EMBED_MODEL)
-        _collection = client.get_or_create_collection(config.CHROMA_COLLECTION, embedding_function=ef)
+        _collection = chroma_client().get_or_create_collection(config.CHROMA_COLLECTION, embedding_function=embedding_fn())
     return _collection
 
 

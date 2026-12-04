@@ -11,7 +11,7 @@ import re
 import uuid
 from datetime import datetime, timezone
 
-from residue import config, keys, stores
+from residue import acl, config, keys, stores
 from residue.graph import driver
 
 
@@ -123,14 +123,15 @@ def write(store: str, kind: str, text: str, payload: dict | None = None,
     with driver().session() as s:
         s.run(
             """
-            CREATE (a:Artifact {aid:$aid, store:$store, kind:$kind, acl:$acl,
+            CREATE (a:Artifact {aid:$aid, store:$store, kind:$kind, acl:$acl, readers:$readers,
                                 sensitivity:$sens, created_at:$ts})
             WITH a
             UNWIND $sids AS sid
               MERGE (s:Subject {sid:sid})
               MERGE (s)-[:MENTIONED_IN]->(a)
             """,
-            aid=aid, store=store, kind=kind, acl=accounts, sens=sensitivity, ts=_now(), sids=sorted(sids),
+            aid=aid, store=store, kind=kind, acl=accounts, readers=acl.readers_for(accounts),
+            sens=sensitivity, ts=_now(), sids=sorted(sids),
         )
         if parents:
             s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $parents AS pid "
@@ -141,3 +142,35 @@ def write(store: str, kind: str, text: str, payload: dict | None = None,
                   "MERGE (x:Account {acc_id:acc}) MERGE (x)-[:CONTAINS]->(a)",
                   aid=aid, accs=accounts)
     return aid
+
+
+def rewrite(aid: str, text: str, parents, payload: dict | None = None) -> dict:
+    """Replace an artifact's content in place (same aid) and recompute its lineage from scratch:
+    subjects = detection on the new text + subjects of the given parents; old incoming edges are dropped."""
+    payload = payload or {}
+    with driver().session() as s:
+        store = s.run("MATCH (a:Artifact {aid:$aid}) RETURN a.store AS st", aid=aid).single()["st"]
+    cids = detect_customers(text)
+    parent_sids, parent_accounts = _parent_lineage(parents)  # same inheritance rule as write()
+    sids = {subject_id(c) for c in cids} | parent_sids
+    accounts = sorted(set(_accounts_for(cids)) | parent_accounts)
+    if store == "memory":
+        stores.db().execute("UPDATE memory SET content=? WHERE aid=?", (text, aid))
+    elif store == "vector":
+        stores.vectors().delete(ids=[aid])
+        stores.vectors().add(ids=[aid], documents=[text], metadatas=[
+            {"customer_ids": ",".join(sorted(cids)), "source": payload.get("source", "")}])
+    else:
+        raise ValueError(f"rewrite not supported for store {store}")
+    with driver().session() as s:
+        s.run("MATCH (a:Artifact {aid:$aid}) OPTIONAL MATCH (a)<-[r:DERIVED_INTO|MENTIONED_IN|CONTAINS]-() DELETE r",
+              aid=aid)
+        s.run("MATCH (a:Artifact {aid:$aid}) SET a.acl=$acl, a.readers=$readers, a.rebuilt_at=$ts, "
+              "a.sensitivity=$sens WITH a UNWIND $sids AS sid MERGE (x:Subject {sid:sid}) MERGE (x)-[:MENTIONED_IN]->(a)",
+              aid=aid, acl=accounts, readers=acl.readers_for(accounts), ts=_now(),
+              sens="personal" if sids else "none", sids=sorted(sids))
+        s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $parents AS pid MATCH (p:Artifact {aid:pid}) "
+              "MERGE (p)-[:DERIVED_INTO]->(a)", aid=aid, parents=list(parents))
+        s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $accs AS acc MERGE (x:Account {acc_id:acc}) "
+              "MERGE (x)-[:CONTAINS]->(a)", aid=aid, accs=accounts)
+    return {"aid": aid, "subjects": sorted(sids), "acl": accounts}

@@ -8,7 +8,7 @@ import uuid
 
 import anthropic
 
-from residue import config, hook, stores
+from residue import acl, config, hook, stores
 from residue.graph import driver
 
 SYSTEM = (
@@ -43,8 +43,13 @@ TOOLS = [
 
 
 class SupportAgent:
-    def __init__(self, principal: str):
+    def __init__(self, principal: str, check_cache_acl: bool = False):
         self.principal = principal
+        # Off by default: every benchmark method (M1, M2, Residue) runs against this same agent, so a read-time
+        # cache check here would also protect the baselines and hide the revocation result. Residue invalidates
+        # stale cache entries at revoke time (privacy_ops._re_acl). Turn on only as defense in depth outside the
+        # benchmark. See README.md, "Review notes".
+        self.check_cache_acl = check_cache_acl
         self.session_id = uuid.uuid4().hex[:8]
         self.messages = []
         self.calls = []  # one entry per LLM call: models, stop reason, tool names. No content.
@@ -72,11 +77,14 @@ class SupportAgent:
         return {"saved": note}
 
     def _recall(self, query: str, touched: list) -> dict:
-        res = stores.vectors().query(query_texts=[query], n_results=3)
+        # ACL-filtered retrieval: only artifacts whose readers label includes this principal.
+        res = stores.vectors().query(query_texts=[query], n_results=10)
+        readers = acl.readers_of(res["ids"][0])
         hits = []
         for aid, doc in zip(res["ids"][0], res["documents"][0]):
-            touched.append(aid)
-            hits.append(doc)
+            if self.principal in readers.get(aid, []) and len(hits) < 3:
+                touched.append(aid)
+                hits.append(doc)
         return {"results": hits}
 
     # ---- loop --------------------------------------------------------------------------------
@@ -104,7 +112,7 @@ class SupportAgent:
             "SELECT aid, answer FROM response_cache WHERE question_hash=? AND principal=?", (qhash, self.principal)
         ).fetchone()
         if cached:
-            if self._can_read_cached(cached["aid"]):
+            if not self.check_cache_acl or self._can_read_cached(cached["aid"]):
                 return cached["answer"]
             # Stale entry: the caller no longer has access to an account this answer was derived from.
             # Drop it so it is never served again and a fresh (access-checked) answer is generated.
