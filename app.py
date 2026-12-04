@@ -1,8 +1,9 @@
 """Residue demo UI (plain Streamlit). Start it with ./run_ui.sh, which gives the UI its own world:
 RESIDUE_WORLD_DIR=data/ui_world and its own Neo4j (bolt://localhost:7688). The benchmark's world is never touched.
 
-Graph, "what do you have", verification and receipt views show IDs, counts, methods and hashes only. The chat panel
-shows what the Support Agent answers (synthetic data), since that is the system under test.
+The graph stores IDs only. Artifact content (synthetic data) appears only in the browser: graph hover tooltips fetch
+it from the stores at render time, and the chat shows the Support Agent's answers. Nothing with content is written to
+logs or runs/.
 """
 import glob
 import json
@@ -11,7 +12,6 @@ import uuid
 
 import streamlit as st
 import streamlit.components.v1 as components
-from pyvis.network import Network
 
 from residue import config
 
@@ -112,12 +112,178 @@ def account_artifacts(acc: str) -> list[dict]:
             ORDER BY store, aid""", acc=acc).data()
 
 
-SHAPES = {"customer_db": "database", "orders": "hexagon", "chat_log": "box", "memory": "ellipse", "vector": "dot",
-          "response_cache": "diamond", "traces": "triangle"}
-EDGE_COLORS = {"derived": "#888888", "identifier": "#1f77b4", "lineage": "#2ca02c", "inferred": "#d62728"}
-LEGEND = ("**Shapes:** database = customer row, hexagon = order event, box = chat turn, ellipse = memory note, "
-          "dot = embedding, diamond = cached answer, triangle = trace span. **Edges:** grey = derived (DERIVED_INTO), "
-          "blue = identifier mention, green = lineage mention, red = inferred mention. Left to right = derivation depth.")
+STORE_STYLE = {"customer_db": ("barrel", "customer row"), "orders": ("hexagon", "order event"),
+               "chat_log": ("round-rectangle", "chat turn"), "memory": ("ellipse", "memory note"),
+               "vector": ("round-tag", "embedding"), "response_cache": ("diamond", "cached answer"),
+               "traces": ("triangle", "trace span")}
+EDGE_COLORS = {"derived": "#94a3b8", "identifier": "#3b82f6", "lineage": "#10b981", "inferred": "#ef4444"}
+TRUNC = 1500
+
+
+def artifact_content(aid: str, store: str) -> str:
+    """Live content of an artifact, read from its store now (in memory only; never logged)."""
+    d = stores.db()
+    if store == "customer_db":
+        r = d.execute("SELECT customer_id,name,email,phone,nickname,address,account_id FROM customers WHERE aid=?",
+                      (aid,)).fetchone()
+        return "deleted" if r is None else "\n".join(f"{k}: {r[k]}" for k in r.keys())
+    if store == "orders":
+        r = d.execute("SELECT order_id,city,event_date,event FROM orders WHERE aid=?", (aid,)).fetchone()
+        return "deleted" if r is None else "\n".join(f"{k}: {r[k]}" for k in r.keys())
+    if store == "traces":
+        if config.TRACES_PATH.exists():
+            for line in config.TRACES_PATH.read_text().splitlines():
+                sp = json.loads(line)
+                if sp["aid"] == aid:
+                    return "\n".join(f"[{k}] " + (f["plain"] if "plain" in f else
+                                                   (keys.decrypt(f["ct"], f["enc_sids"]) or "undecryptable (key destroyed)"))
+                                     for k, f in sp["fields"].items())
+        return "deleted"
+    t = inferred.artifact_text(aid, store)
+    return "deleted" if t is None else t
+
+
+def disk_snippet(paths, needles) -> str | None:
+    """Recover readable bytes around the first raw-disk match (in memory only)."""
+    import re
+    for p in paths:
+        if not os.path.isfile(p):
+            continue
+        data = open(p, "rb").read()
+        for n in needles:
+            i = data.find(n.encode())
+            if i >= 0:
+                chunk = data[max(0, i - 160): i + 240].decode("utf-8", "replace")
+                return f"recovered from {os.path.relpath(p, config.DATA_DIR)}:\n" + re.sub(r"[^\x20-\x7e\n]", "·", chunk)
+    return None
+
+
+def node_tips(v: dict, before: dict | None = None, reasons: dict | None = None, disk: dict | None = None) -> dict:
+    """Tooltip text per node: store, ID, link type, confidence, outcome, and content fetched now."""
+    mentions = {m["aid"]: m for m in v["mentions"]}
+    out = {}
+    for a in v["artifacts"]:
+        now = artifact_content(a["aid"], a["store"])
+        m = mentions.get(a["aid"])
+        link = m["method"] if m else ("derived (lineage, no direct edge)" if a["jane"] else "other customer (context)")
+        b = (before or {}).get(a["aid"])
+        if now == "deleted" and (disk or {}).get(a["aid"]):
+            content = "deleted via API, but still on disk (Chroma write-ahead log):\n" + disk[a["aid"]][:TRUNC]
+        elif b is not None and now != "deleted" and b != now and a["store"] in ("memory", "vector"):
+            content = f"REBUILT\nbefore:\n{b[:TRUNC]}\n\nafter:\n{now[:TRUNC]}"
+        else:
+            content = now[:2 * TRUNC]
+        head = f"{STORE_STYLE.get(a['store'], ('', a['store']))[1]} · {a['aid']}\nlink: {link}"
+        if m and m.get("conf") is not None:
+            head += f" · confidence {m['conf']}"
+        if reasons and a["aid"] in reasons:
+            head += f"\noutcome: {reasons[a['aid']]}"
+        out[a["aid"]] = head + "\n\n" + content
+    return out
+
+
+CY_TEMPLATE = r"""
+<div id="wrap" style="position:relative;font-family:Inter,system-ui,-apple-system,sans-serif">
+  <div id="cy" style="height:__H__px;border:1px solid #e2e8f0;border-radius:14px;background:linear-gradient(180deg,#ffffff,#f8fafc)"></div>
+  <div id="tip" style="position:absolute;display:none;max-width:440px;max-height:320px;overflow:hidden;background:#0f172a;color:#f1f5f9;
+       font-size:12px;line-height:1.4;padding:10px 12px;border-radius:10px;white-space:pre-wrap;box-shadow:0 10px 30px rgba(15,23,42,.35);
+       z-index:10;pointer-events:none"></div>
+  <div style="font-size:11px;color:#475569;margin-top:6px;line-height:1.6">__LEGEND__</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
+<script>
+try { cytoscape.use(cytoscapeDagre); } catch (e) {}
+const cy = cytoscape({
+  container: document.getElementById('cy'), elements: __ELEMENTS__, wheelSensitivity: 0.2, minZoom: 0.2, maxZoom: 3,
+  style: [
+    {selector: 'node', style: {'background-color': 'data(color)', 'shape': 'data(shape)', 'label': 'data(label)',
+      'width': 30, 'height': 30, 'border-width': 2, 'border-color': '#ffffff', 'font-size': 9, 'color': '#334155',
+      'text-wrap': 'wrap', 'text-max-width': 110, 'text-valign': 'bottom', 'text-margin-y': 5,
+      'transition-property': 'background-color, border-color, border-width', 'transition-duration': '250ms'}},
+    {selector: 'node[kind="subject"]', style: {'width': 42, 'height': 42, 'font-weight': 600, 'font-size': 10}},
+    {selector: 'node[kind="disk"]', style: {'shape': 'round-rectangle', 'width': 36, 'height': 24}},
+    {selector: 'node.collapsed', style: {'border-color': '#6366f1', 'border-width': 3, 'border-style': 'double'}},
+    {selector: 'node:active, node:selected', style: {'overlay-opacity': 0.08}},
+    {selector: 'edge', style: {'width': 1.6, 'curve-style': 'bezier', 'line-color': 'data(color)',
+      'target-arrow-color': 'data(color)', 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'opacity': 0.85}},
+    {selector: 'edge[?direct]', style: {'line-style': 'dashed', 'opacity': 0.55}},
+    {selector: 'edge[?disk]', style: {'line-style': 'dotted'}},
+    {selector: '.hidden', style: {'display': 'none'}}
+  ]
+});
+function markCollapsed() {
+  cy.nodes().forEach(n => n.toggleClass('collapsed', n.outgoers('node').some(k => k.hasClass('hidden'))));
+}
+function relayout(animate) {
+  const eles = cy.elements().filter(e => !e.hasClass('hidden') && !(e.isEdge() &&
+      (e.data('direct') || e.source().hasClass('hidden') || e.target().hasClass('hidden'))));
+  eles.layout({name: 'dagre', rankDir: 'LR', nodeSep: 16, rankSep: 80, edgeSep: 8, fit: true, padding: 24,
+               animate: animate, animationDuration: 450, animationEasing: 'ease-out-cubic'}).run();
+}
+cy.nodes().forEach(n => { if (n.data('depth') >= 2 && n.data('kind') !== 'disk') n.addClass('hidden'); });
+markCollapsed(); relayout(false);
+cy.on('tap', 'node', e => {
+  const n = e.target, kids = n.outgoers('node');
+  if (kids.some(k => k.hasClass('hidden'))) kids.removeClass('hidden');
+  else n.successors('node').filter(x => x.data('kind') !== 'disk' && x.id() !== 'subject').addClass('hidden');
+  markCollapsed(); relayout(true);
+});
+const tip = document.getElementById('tip'), box = document.getElementById('cy');
+cy.on('mouseover', 'node', e => {
+  tip.textContent = e.target.data('tip') || ''; tip.style.display = 'block';
+  const p = e.renderedPosition, w = box.clientWidth;
+  tip.style.left = Math.min(p.x + 16, Math.max(0, w - 450)) + 'px'; tip.style.top = (p.y + 16) + 'px';
+});
+cy.on('mouseout', 'node', () => { tip.style.display = 'none'; });
+cy.on('pan zoom', () => { tip.style.display = 'none'; });
+</script>
+"""
+
+LEGEND_BASE = ("<b>Shapes:</b> barrel = customer row · hexagon = order event · rounded box = chat turn · ellipse = memory "
+               "note · tag = embedding · diamond = cached answer · triangle = trace span. "
+               "<b>Edges:</b> <span style='color:#94a3b8'>■</span> derived · <span style='color:#3b82f6'>■</span> identifier · "
+               "<span style='color:#10b981'>■</span> lineage · <span style='color:#ef4444'>■</span> inferred · dashed = direct "
+               "mention. Click a node to expand/collapse its descendants (double border = has hidden descendants); hover "
+               "for content.")
+LEGEND_OUTCOME = (" <b>Colours:</b> <span style='color:#16a34a'>■</span> handled correctly · "
+                  "<span style='color:#dc2626'>■</span> should be gone but still present · "
+                  "<span style='color:#f59e0b'>■</span> other customer's data wrongly destroyed · "
+                  "<span style='color:#cbd5e1'>■</span> not this subject's data, untouched.")
+
+
+def render_cy(v: dict, tips: dict, colors: dict | None = None, show_direct: bool = False, extra: list | None = None,
+              height: int = 520):
+    els = [{"data": {"id": "subject", "label": f"subject {v['sid'][:8]}" + ("" if v["subject_exists"] else "\n(erased)"),
+                     "kind": "subject", "depth": -1, "shape": "star",
+                     "color": "#f97316" if v["subject_exists"] else "#fed7aa",
+                     "tip": f"subject {v['sid']} (HMAC of the customer ID; the graph holds no personal data)"}}]
+    for a in v["artifacts"]:
+        gone = a["status"].startswith(("gone", "shredded"))
+        color = (colors or {}).get(a["aid"]) or ("#e2e8f0" if gone else "#93c5fd" if a["jane"] else "#e5e7eb")
+        shape, tag = STORE_STYLE.get(a["store"], ("round-rectangle", a["store"]))
+        els.append({"data": {"id": a["aid"], "label": f"{tag}\n{a['aid'].split(':', 1)[-1]}", "kind": "artifact",
+                             "depth": a["depth"], "shape": shape, "color": color, "tip": tips.get(a["aid"], a["aid"])}})
+    mentions = {m["aid"]: m for m in v["mentions"]}
+    for aid in v["roots"]:
+        meth = mentions.get(aid, {"method": "lineage"})["method"]
+        els.append({"data": {"id": f"m_{aid}", "source": "subject", "target": aid, "color": EDGE_COLORS.get(meth, "#94a3b8")}})
+    if show_direct:
+        for aid, m in mentions.items():
+            if aid not in v["roots"]:
+                els.append({"data": {"id": f"d_{aid}", "source": "subject", "target": aid, "direct": True,
+                                     "color": EDGE_COLORS.get(m["method"], "#94a3b8")}})
+    for e in v["derived"]:
+        els.append({"data": {"id": f"e_{e['a']}_{e['b']}", "source": e["a"], "target": e["b"], "color": EDGE_COLORS["derived"]}})
+    for x in extra or []:
+        els.append({"data": {"id": x["id"], "label": x["label"], "kind": "disk", "depth": 0, "shape": "round-rectangle",
+                             "color": x["color"], "tip": x.get("tip", x["label"])}})
+        els.append({"data": {"id": f"x_{x['id']}", "source": "subject", "target": x["id"], "disk": True, "color": x["color"]}})
+    html = (CY_TEMPLATE.replace("__H__", str(height))
+            .replace("__LEGEND__", LEGEND_BASE + (LEGEND_OUTCOME if colors else ""))
+            .replace("__ELEMENTS__", json.dumps(els).replace("</", "<\\/")))
+    components.html(html, height=height + 90)
 
 
 def graph_view(cid: str) -> dict:
@@ -163,38 +329,8 @@ def refresh_view(v: dict) -> dict:
     return {**v, "artifacts": arts, "subject_exists": subj}
 
 
-def render_view(v: dict, colors: dict | None = None, show_direct: bool = False, extra: list | None = None,
-                height: int = 480):
-    net = Network(height=f"{height}px", width="100%", directed=True, cdn_resources="in_line")
-    net.set_options(json.dumps({"layout": {"hierarchical": {"enabled": True, "direction": "LR", "sortMethod": "directed",
-                                                            "levelSeparation": 190, "nodeSpacing": 70}},
-                                "physics": {"enabled": False}, "edges": {"smooth": False, "font": {"size": 9}},
-                                "nodes": {"font": {"size": 10}}}))
-    net.add_node("subject", label=f"subject {v['sid'][:8]}" + ("" if v["subject_exists"] else "\n(node erased)"),
-                 color="#ff7f0e" if v["subject_exists"] else "#f5d0a9", shape="star", size=22, level=0)
-    for a in v["artifacts"]:
-        gone = a["status"].startswith(("gone", "shredded"))
-        c = (colors or {}).get(a["aid"]) or ("#eeeeee" if gone else "#9ecae1" if a["jane"] else "#dddddd")
-        net.add_node(a["aid"], label=f"{a['store']}\n{a['aid']}", title=f"{a['store']} | {a['status']}",
-                     color=c, shape=SHAPES.get(a["store"], "box"), level=a["depth"] + 1, size=14)
-    mentions = {m["aid"]: m for m in v["mentions"]}
-    for aid in v["roots"]:
-        m = mentions.get(aid, {"method": "lineage"})
-        net.add_edge("subject", aid, label=m["method"], color=EDGE_COLORS.get(m["method"], "#999"))
-    if show_direct:
-        for aid, m in mentions.items():
-            if aid not in v["roots"]:
-                net.add_edge("subject", aid, label=m["method"], color=EDGE_COLORS.get(m["method"], "#999"), dashes=True)
-    for e in v["derived"]:
-        net.add_edge(e["a"], e["b"], color=EDGE_COLORS["derived"])
-    top = max([a["depth"] for a in v["artifacts"]] + [0]) + 2
-    for x in extra or []:
-        net.add_node(x["id"], label=x["label"], color=x["color"], shape="square", level=top, size=14)
-    components.html(net.generate_html(), height=height + 20)
-
-
 # ---- compare methods ----------------------------------------------------------------------------------------
-GREEN, RED, AMBER, GREY = "#2ca02c", "#d62728", "#ff9f1c", "#c7c7c7"
+GREEN, RED, AMBER, GREY = "#22c55e", "#ef4444", "#f59e0b", "#cbd5e1"
 
 
 def subject_in(text: str | None, cid: str) -> bool:
@@ -208,7 +344,7 @@ def subject_in(text: str | None, cid: str) -> bool:
 
 
 def _chroma_queue_hits(cid: str) -> dict:
-    """Chroma write-ahead-log rows (embeddings_queue) whose document still holds the subject: {embedding id: hits}."""
+    """Chroma write-ahead-log rows (embeddings_queue) whose document still holds the subject: {embedding id: document}."""
     import sqlite3
     p = config.CHROMA_DIR / "chroma.sqlite3"
     if not p.exists():
@@ -219,7 +355,7 @@ def _chroma_queue_hits(cid: str) -> dict:
         for rid, md in con.execute("SELECT id, metadata FROM embeddings_queue"):
             doc = (json.loads(md) if md else {}).get("chroma:document")
             if subject_in(doc, cid):
-                out[rid] = out.get(rid, 0) + 1
+                out[rid] = doc
     finally:
         con.close()
     return out
@@ -269,13 +405,18 @@ def classify(v: dict, cid: str, scan: dict) -> tuple[dict, dict, list]:
     extra = []
     raw = scan["raw_bytes_on_disk"]
     red_in = lambda stores_: any(colors[a["aid"]] == RED and a["store"] in stores_ for a in v["artifacts"])  # noqa: E731
-    if raw.get("chroma dir", 0) and not red_in(("vector",)):
-        extra.append({"id": "disk_chroma", "label": "on disk: Chroma", "color": RED})
-    if raw.get("residue.db (all SQLite stores)", 0) and not red_in(("customer_db", "orders", "chat_log", "memory",
-                                                                     "response_cache")):
-        extra.append({"id": "disk_sqlite", "label": "on disk: SQLite", "color": RED})
-    if raw.get("traces.jsonl", 0) and not red_in(("traces",)):
-        extra.append({"id": "disk_traces", "label": "on disk: traces", "color": RED})
+    f = fixture()[cid]
+    needles = f["tokens"] + [f["name"], f["pii"][0]]
+    chroma_files = [os.path.join(r, x) for r, _, fs in os.walk(config.CHROMA_DIR) for x in fs]
+    for key, label, stores_, paths in [
+            ("chroma dir", "on disk: Chroma", ("vector",), chroma_files),
+            ("residue.db (all SQLite stores)", "on disk: SQLite",
+             ("customer_db", "orders", "chat_log", "memory", "response_cache"), [str(config.DB_PATH), str(config.DB_PATH) + "-wal"]),
+            ("traces.jsonl", "on disk: traces", ("traces",), [str(config.TRACES_PATH)])]:
+        if raw.get(key, 0) and not red_in(stores_):
+            extra.append({"id": f"disk_{label.split()[-1].lower()}", "label": label, "color": RED,
+                          "tip": f"{label}: {raw[key]} raw byte match(es) not attributable to one artifact\n\n"
+                                 + (disk_snippet(paths, needles) or "")})
     return colors, reasons, extra
 
 
@@ -286,6 +427,7 @@ def run_compare(cid: str, progress) -> dict:
         progress.progress(i / 3, text=f"{m}: restoring the UI world and running ERASE({cid})...")
         snapshot.restore("seeded")
         v = graph_view(cid)
+        before = {a["aid"]: artifact_content(a["aid"], a["store"]) for a in v["artifacts"] if a["store"] in ("memory", "vector")}
         calls = []
         if m == "M1":
             baselines.m1_erase(cid)
@@ -308,7 +450,9 @@ def run_compare(cid: str, progress) -> dict:
             verdict = f"Erased, but destroyed {n['amber']} artifact(s) holding other customers' data."
         else:
             verdict = f"Erased: no copy of {cid}'s data found; every rebuildable shared note kept."
-        out[m] = {"view": refresh_view(v), "colors": colors, "reasons": reasons, "extra": extra, "counts": n,
+        va = refresh_view(v)
+        tips = node_tips(va, before, reasons, _chroma_queue_hits(cid))   # content held in memory for the browser only
+        out[m] = {"view": va, "tips": tips, "colors": colors, "reasons": reasons, "extra": extra, "counts": n,
                   "verdict": verdict, "verifier": {"live_total": scan["live_total"], "raw_total": scan["raw_total"]},
                   "served_models": sorted({c["served_model"] for c in calls})}
     progress.progress(1.0, text="Restoring the UI world...")
@@ -398,8 +542,15 @@ if st.session_state.get("planted"):
     st.sidebar.write("Planted (IDs only):")
     st.sidebar.dataframe(st.session_state["planted"], hide_index=True)
 
-tabs = st.tabs(["Chat", "Privacy ticket", "Lineage graph", "Compare methods", "What do you have?", "Review queue",
-                "Receipts", "Benchmark"])
+st.title("Residue")
+SECTIONS = ["Chat", "Lineage graph", "Privacy ticket", "Compare methods", "Review queue", "Receipts", "Benchmark"]
+_sec = {}
+for _name in SECTIONS:
+    _sec[_name] = st.container()
+    _sec[_name].header(_name)
+tabs = [_sec["Chat"], _sec["Privacy ticket"], _sec["Lineage graph"], _sec["Compare methods"],
+        _sec["Lineage graph"].expander("What do you have about this person?"), _sec["Review queue"], _sec["Receipts"],
+        _sec["Benchmark"]]
 
 # ---- chat -------------------------------------------------------------------------------------------------
 with tabs[0]:
@@ -444,7 +595,10 @@ with tabs[1]:
                     st.warning(f"{cid} is already erased in this world. Reset the world to start again.")
                     st.stop()
                 before = subject_artifacts(cid)
-                st.session_state["graph_before"] = (cid, graph_view(cid))
+                gv = graph_view(cid)
+                st.session_state["graph_before"] = (cid, gv, node_tips(gv),
+                                                    {a["aid"]: artifact_content(a["aid"], a["store"]) for a in gv["artifacts"]
+                                                     if a["store"] in ("memory", "vector")})
                 if method == "M1":
                     res["executed"] = baselines.m1_erase(cid)
                 elif method == "M2":
@@ -464,7 +618,8 @@ with tabs[1]:
                 res["artifacts"] = [{"aid": b["aid"], "store": b["store"], "linked_by": b["method"],
                                      "confidence": b.get("confidence"), "action": action.get(b["aid"], "-"),
                                      "after": store_status(b["aid"], b["store"], sid)} for b in before]
-                st.session_state["graph_after"] = (cid, refresh_view(st.session_state["graph_before"][1]))
+                ga_ = refresh_view(gv)
+                st.session_state["graph_after"] = (cid, ga_, node_tips(ga_, st.session_state["graph_before"][3]))
                 scan = verifier.scan(cid)
                 res["verification"] = {"live_total": scan["live_total"], "live_copies": scan["live_copies"],
                                        "variant_copies": scan["variant_copies"],
@@ -505,27 +660,26 @@ with tabs[1]:
         if res.get("receipt"):
             st.write("Receipt:"); st.json(res["receipt"])
             if res["receipt"].get("pending_human_review"):
-                st.warning(f"{len(res['receipt']['pending_human_review'])} item(s) pending human review: see the Review queue tab.")
+                st.warning(f"{len(res['receipt']['pending_human_review'])} item(s) pending human review: see the Review queue section.")
         if res.get("llm_calls"):
             st.caption("LLM calls: " + ", ".join(f"{c.get('purpose', 'call')}: {c['served_model']}" for c in res["llm_calls"]))
 
 # ---- lineage graph ---------------------------------------------------------------------------------------
 with tabs[2]:
-    st.markdown(LEGEND)
     show_direct = st.toggle("Show direct mentions", value=False,
                             help="Off: the subject connects only to root artifacts; propagation follows derived edges.")
+    g_cid = st.selectbox("Subject", customer_ids(), key="graph_cid")
+    gv_now = graph_view(g_cid)
+    render_cy(gv_now, node_tips(gv_now), show_direct=show_direct)
     if st.session_state.get("graph_before"):
-        cid_b, gb = st.session_state["graph_before"]
-        _, ga = st.session_state["graph_after"]
-        st.write(f"Last ERASE ticket, subject {cid_b}. Light grey nodes: data gone from its store (or key shredded).")
+        cid_b, gb, tb, _ = st.session_state["graph_before"]
+        _, ga, ta = st.session_state["graph_after"]
+        st.write(f"Last ERASE ticket from this page, subject {cid_b}: before and after.")
         c1, c2 = st.columns(2)
         with c1:
-            st.write("Before"); render_view(gb, show_direct=show_direct)
+            st.caption("Before"); render_cy(gb, tb, show_direct=show_direct, height=440)
         with c2:
-            st.write("After"); render_view(ga, show_direct=show_direct)
-    st.write("Current lineage for a subject:")
-    g_cid = st.selectbox("Subject", customer_ids(), key="graph_cid")
-    render_view(graph_view(g_cid), show_direct=show_direct)
+            st.caption("After"); render_cy(ga, ta, show_direct=show_direct, height=440)
 
 # ---- compare methods --------------------------------------------------------------------------------------
 with tabs[3]:
@@ -539,12 +693,11 @@ with tabs[3]:
     if st.session_state.get("compare"):
         cc, cmp = st.session_state["compare"]
         st.write(f"Subject {cc}")
-        st.markdown(LEGEND)
         cols = st.columns(3)
         for col, (m, r) in zip(cols, cmp.items()):
             with col:
                 st.write(f"**{m}**")
-                render_view(r["view"], colors=r["colors"], extra=r["extra"], height=520)
+                render_cy(r["view"], r["tips"], colors=r["colors"], extra=r["extra"], height=520)
                 n = r["counts"]
                 st.write(f"green {n['green']} | red {n['red']} | amber {n['amber']} | grey {n['grey']}")
                 if n["policy_collateral"]:
@@ -555,19 +708,6 @@ with tabs[3]:
                     st.dataframe([{"aid": a, "outcome": r["reasons"][a]} for a in r["reasons"]]
                                  + [{"aid": x["id"], "outcome": "raw bytes on disk, not attributable to one artifact"}
                                     for x in r["extra"]], hide_index=True)
-    files = sorted(glob.glob(str(config.ROOT / "runs" / "benchmark_*.json")))
-    if files:
-        import pandas as pd
-        b = json.load(open(files[-1]))
-        es, rs = b["erase_summary"], b["revoke_summary"]
-        pctf = lambda x: round(100 * x[0] / x[1], 1) if x[1] else 0.0  # noqa: E731
-        df = pd.DataFrame({name: {"residue live (% subjects)": pctf(es[k]["subjects_with_live_residue"]),
-                                  "residue on disk (% subjects)": pctf(es[k]["subjects_with_raw_disk_residue"]),
-                                  "shared notes kept (%)": pctf(es[k]["utility_retained"]),
-                                  "revoked access served (% pairs)": pctf(rs[k]["still_served"])}
-                           for name, k in [("M1", "M1"), ("M2", "M2"), ("Residue", "M3")]})
-        st.write(f"20-subject benchmark, saved run {os.path.basename(files[-1])}")
-        st.bar_chart(df, stack=False)
 
 # ---- what do you have ------------------------------------------------------------------------------------
 with tabs[4]:
@@ -628,6 +768,16 @@ with tabs[7]:
     else:
         b = json.load(open(files[-1]))
         st.write(f"Latest run: runs/{os.path.basename(files[-1])}")
+        import pandas as pd
+        es, rs = b["erase_summary"], b["revoke_summary"]
+        pctf = lambda x: round(100 * x[0] / x[1], 1) if x[1] else 0.0  # noqa: E731
+        df = pd.DataFrame({name: {"residue live (% subjects)": pctf(es[k]["subjects_with_live_residue"]),
+                                  "residue on disk (% subjects)": pctf(es[k]["subjects_with_raw_disk_residue"]),
+                                  "shared notes kept (%)": pctf(es[k]["utility_retained"]),
+                                  "revoked access served (% pairs)": pctf(rs[k]["still_served"])}
+                           for name, k in [("M1", "M1"), ("M2", "M2"), ("Residue", "M3")]})
+        st.write(f"20-subject benchmark, saved run {os.path.basename(files[-1])}")
+        st.bar_chart(df, stack=False)
         f = lambda x: f"{x[0]}/{x[1]} [{x[2][0]:.2f}-{x[2][1]:.2f}]"  # noqa: E731
         st.write("ERASE (95% Wilson intervals)")
         st.dataframe([{"method": m, "subjects with live residue": f(s["subjects_with_live_residue"]),
