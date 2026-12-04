@@ -49,6 +49,7 @@ the collection-rebuild purge: 0 raw-byte canary hits in the Chroma dir (was 22 w
   only on customer ID, full name, phone, nickname, email and graph parent links, then rebuilding and re-snapshotting the world.
 
 - Block 4: a benchmark LLM probe got `stop_reason=refusal` (category `cyber`) from claude-sonnet-5-5; with no fallback the run stopped visibly. Refusals are now recorded per probe as `llm_refused` and reported in the summary; the benchmark was re-run in full.
+- Identifier variants: the Write Hook and the Verifier missed phones in other formats, emails with different case or spaces around '@', and "Ms. <last name>". Both now match phones by their last 10 digits and emails lowercased with whitespace removed; title + last name is resolved by a `claude-haiku-5-5` judge (`residue/judge.py`, no fallback, served model logged). Tests: `tests/test_identifier_variants.py`. The C001 coverage audit (`audit_subject.py`) found no variant-only mentions in the seeded world before or after the fix, so the snapshot needed no re-tagging.
 
 ## Output policy
 

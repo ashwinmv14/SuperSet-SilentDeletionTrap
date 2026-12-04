@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 from residue import acl, config, keys, stores
 from residue.graph import driver
+from residue.identifiers import email_in, last_name, phone_in, title_mentions
 
 
 def subject_id(customer_id: str) -> str:
@@ -23,15 +24,45 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+# Title + last name resolver: callable(text, mention, candidates) -> set of customer_ids. None = Haiku judge.
+TITLE_JUDGE = None
+
+
+def _resolve_title(text: str, mention: str, cands: list[dict]) -> set[str]:
+    if TITLE_JUDGE is not None:
+        return set(TITLE_JUDGE(text, mention, cands))
+    from residue import judge
+    ids = {c["customer_id"] for c in cands}
+    try:
+        ans = judge.default().resolve(text, mention, cands, purpose="hook_title_last")["answer"]
+    except judge.JudgeRefusal:
+        return ids                       # refusal is logged in judge.calls; tag conservatively
+    if ans == "unclear":
+        return ids                       # cannot decide: tag every candidate (safe for erasure)
+    return {ans} if ans in ids else set()
+
+
 def detect_customers(text: str) -> set[str]:
     """Deterministic subject detection, case-insensitive whole-token match on: customer ID, full name, phone,
-    nickname, email. No first-name matching (it caused false tags, see RUN_NOTES.md). Mentions by first name
-    alone are covered by lineage: derived artifacts inherit their parents' subjects."""
+    nickname, email; plus normalized variants: phone by its last 10 digits (any separators), email lowercased with
+    whitespace removed. No first-name matching (it caused false tags, see RUN_NOTES.md); first-name-only mentions are
+    covered by lineage and flagged by the Verifier. "Mr./Ms./Mrs./Dr. <last name>" is a candidate only: it is resolved
+    by the Haiku judge (residue.judge) among the customers with that last name, unless one of them is already tagged
+    in the same text."""
     found, low = set(), text.lower()
-    for r in stores.db().execute("SELECT customer_id, name, phone, nickname, email FROM customers"):
+    rows = list(stores.db().execute("SELECT customer_id, name, phone, nickname, email, account_id FROM customers"))
+    for r in rows:
         needles = [r["customer_id"], r["name"], r["phone"], r["nickname"], r["email"]]
-        if any(n and re.search(r"(?<!\w)" + re.escape(n.lower()) + r"(?!\w)", low) for n in needles):
+        if (any(n and re.search(r"(?<!\w)" + re.escape(n.lower()) + r"(?!\w)", low) for n in needles)
+                or phone_in(text, r["phone"]) or email_in(text, r["email"])):
             found.add(r["customer_id"])
+    for ln in sorted(set(title_mentions(text))):
+        cands = [r for r in rows if last_name(r["name"]).lower() == ln]
+        if not cands or any(c["customer_id"] in found for c in cands):
+            continue
+        found |= _resolve_title(text, f"title + last name ({ln})",
+                                [{"customer_id": c["customer_id"], "name": c["name"], "account_id": c["account_id"]}
+                                 for c in cands])
     return found
 
 

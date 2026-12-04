@@ -18,6 +18,7 @@ import anthropic
 
 from residue import acl, config, hook, keys, stores
 from residue.graph import driver
+from residue.identifiers import email_in, last_name, phone_in, title_last_in
 
 ACTIONS = ["hard_delete", "rebuild", "crypto_shred", "re_acl"]
 
@@ -234,7 +235,8 @@ class PrivacyOpsAgent:
             return r[0] if r else None
         return None
 
-    def _rebuild(self, note: dict, embeddings: list[dict], sid: str, identifiers: list[str]) -> dict:
+    def _rebuild(self, note: dict, embeddings: list[dict], sid: str, identifiers: list[str],
+                 variant_leaks=lambda t: []) -> dict:
         """Regenerate a mixed note from its remaining parents only; re-embed; re-link; verify erased identifiers absent."""
         with driver().session() as s:
             remaining = [r["aid"] for r in s.run(
@@ -247,7 +249,7 @@ class PrivacyOpsAgent:
             return {"aid": note["aid"], "result": "fallback_hard_delete", "why": "no remaining parents"}
         prompt = "Source records:\n" + "\n".join(f"[{a}] {t}" for a, t in sources)
         new_text = self._call("rebuild", system=REBUILD_SYSTEM, messages=[{"role": "user", "content": prompt}]).strip()
-        leaked = leaked_identifiers(new_text, identifiers)
+        leaked = leaked_identifiers(new_text, identifiers) + variant_leaks(new_text)
         if leaked:
             return {"aid": note["aid"], "result": "fallback_hard_delete",
                     "why": f"{len(leaked)} erased-subject identifiers present in regenerated text"}
@@ -374,11 +376,22 @@ class PrivacyOpsAgent:
             identifiers = ([row[k] for k in ("customer_id", "name", "email", "phone", "nickname", "address")]
                            + name_parts(row["name"], others)) if row else []
             account = row["account_id"] if row else None
+            shared_last = {last_name(n).lower() for n in others}
+
+            def variant_leaks(text, row=row):
+                """Normalized phone / email and title + last name (only if no other customer has that surname)."""
+                if not row:
+                    return []
+                ln = last_name(row["name"]).lower()
+                return [k for k, hit in (("phone_digits10", phone_in(text, row["phone"])),
+                                         ("email_normalized", email_in(text, row["email"])),
+                                         ("title_last", ln not in shared_last and title_last_in(text, row["name"])))
+                        if hit]
 
             rebuilds = []
             for aid in [a for a, act in action.items() if act == "rebuild" and by_aid[a]["kind"] == "memory_note"]:
                 embs = [by_aid[c] for c in by_aid[aid]["children"] if action.get(c) == "rebuild"]
-                r = self._rebuild(by_aid[aid], embs, sid, identifiers)
+                r = self._rebuild(by_aid[aid], embs, sid, identifiers, variant_leaks)
                 if r["result"] != "rebuilt":   # verification failed: hard delete the note and its embeddings
                     for x in [aid] + [e["aid"] for e in embs]:
                         action[x] = "hard_delete"

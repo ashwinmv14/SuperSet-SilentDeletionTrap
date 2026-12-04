@@ -8,6 +8,7 @@ import re
 import os
 
 from residue import config, hook, keys, stores
+from residue.identifiers import email_in, last_name, phone_in, title_last_in
 
 
 def _raw_hits(paths, token: str) -> int:
@@ -70,6 +71,53 @@ def first_name_review(customer_id: str) -> dict:
     return {"items": sum(by_store.values()), "by_store": by_store}
 
 
+# Title + last name resolver for the Verifier: callable(text, mention, candidates) -> answer
+# (a customer_id, "none" or "unclear"). None = Haiku judge (residue.judge).
+TITLE_JUDGE = None
+
+
+def _judge_title(text, mention, cands) -> str:
+    if TITLE_JUDGE is not None:
+        return TITLE_JUDGE(text, mention, cands)
+    from residue import judge
+    try:
+        return judge.default().resolve(text, mention, cands, purpose="verifier_title_last")["answer"]
+    except judge.JudgeRefusal:
+        return "refused"
+
+
+def variant_hits(customer_id: str) -> dict:
+    """Live items that hold the customer only in a non-exact form, and no exact canary token (those are already
+    counted in live_copies): phone by last 10 digits, email lowercased without whitespace, or "Mr./Ms./Mrs./Dr.
+    <last name>" that the Haiku judge attributes to this customer ("unclear"/"refused" also count: conservative)."""
+    fx = json.loads(config.CANARIES_PATH.read_text())[customer_id]
+    name, tokens, email = fx["name"], fx["tokens"], fx["pii"][0]
+    phone = tokens[0]
+    rows = list(stores.db().execute("SELECT * FROM customers"))
+    texts = _live_texts() + [("customer_db", " | ".join(str(r[k]) for k in r.keys())) for r in rows]
+    others = [{"customer_id": r["customer_id"], "name": r["name"], "account_id": r["account_id"]} for r in rows
+              if r["customer_id"] != customer_id and last_name(r["name"]).lower() == last_name(name).lower()]
+    out = {"phone_normalized": 0, "email_normalized": 0, "title_last_confirmed": 0, "title_last_unclear": 0,
+           "title_last_candidates": 0}
+    for _store, t in texts:
+        if any(tok in t for tok in tokens):
+            continue
+        if phone_in(t, phone):
+            out["phone_normalized"] += 1
+        elif email_in(t, email):
+            out["email_normalized"] += 1
+        elif title_last_in(t, name):
+            out["title_last_candidates"] += 1
+            ans = _judge_title(t, f"title + last name ({last_name(name).lower()})",
+                               [{"customer_id": customer_id, "name": name}] + others)
+            if ans == customer_id:
+                out["title_last_confirmed"] += 1
+            elif ans in ("unclear", "refused"):
+                out["title_last_unclear"] += 1
+    out["counted"] = out["phone_normalized"] + out["email_normalized"] + out["title_last_confirmed"] + out["title_last_unclear"]
+    return out
+
+
 def scan(customer_id: str) -> dict:
     tokens = json.loads(config.CANARIES_PATH.read_text())[customer_id]["tokens"]
     d = stores.db()
@@ -93,9 +141,10 @@ def scan(customer_id: str) -> dict:
     raw = {"residue.db (all SQLite stores)": sum(_raw_hits(sqlite_files, t) for t in tokens),
            "chroma dir": sum(_raw_hits(chroma_files, t) for t in tokens),
            "traces.jsonl": sum(_raw_hits([str(config.TRACES_PATH)], t) for t in tokens)}
-    return {"sid": hook.subject_id(customer_id), "live_copies": live,
+    variants = variant_hits(customer_id)
+    return {"sid": hook.subject_id(customer_id), "live_copies": live, "variant_copies": variants,
             "first_name_review": first_name_review(customer_id),
-            "live_total": sum(live.values()), "raw_bytes_on_disk": raw, "raw_total": sum(raw.values())}
+            "live_total": sum(live.values()) + variants["counted"], "raw_bytes_on_disk": raw, "raw_total": sum(raw.values())}
 
 
 # ---- self-check: our own outputs must not leak ----------------------------------------------

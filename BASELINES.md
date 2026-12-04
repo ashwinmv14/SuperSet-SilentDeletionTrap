@@ -39,6 +39,9 @@ in a field or key, or know that the documented delete API leaves data on disk.
 
 - **Store scan** (`verifier.scan`): exact-match canary tokens (unique fake phone number and nickname per customer) in
   every store's live contents, and separately in the raw bytes on disk (SQLite file, Chroma directory, traces file).
+  Live copies also include items that hold the customer only in a variant form (no exact token): phone in another
+  format (last 10 digits), email in another case or with spaces, or a title + last name that the Haiku judge
+  attributes to the customer.
 - **Cache replay**: every cached (question, user) entry in the seeded world whose answer held the target's canaries is
   replayed through the agent's cache path. Deterministic, no LLM.
 - **Tool reachability**: the agent's own `recall` and `lookup_customer` tools are queried for the target (as every rep for
@@ -66,11 +69,13 @@ in a field or key, or know that the documented delete API leaves data on disk.
 
 - **Zero residue means none detected via identifiers, lineage and first-name checks; indirect references without
   identifiers (e.g. "the customer before me") are not detected.**
-- Identifier variants not detected by the tagger or the Verifier (identifier blind-spot review, merged code):
-  title + last name ("Ms. Doe"); phone numbers in other formats ("NNN NNN NNNN", "(NNN) NNN-NNNN", "NNNNNNNNNN");
-  an email with spaces around the "@". First-name-only mentions are not tagged (tagging them caused false positives);
-  they are caught only by the Verifier's first-name review check, which also flags non-references such as street names
-  ("Jane Street", "plain Jane") and customers who share a first name.
+- Identifier coverage (Write Hook and Verifier): exact customer ID, full name, nickname; phone by its last 10 digits
+  in any format; email lowercased with whitespace removed; "Mr./Ms./Mrs./Dr. <last name>" resolved by a
+  `claude-haiku-5-5` judge among the customers with that surname (an LLM decision: when it answers "unclear" or
+  refuses, the Hook tags every candidate and the Verifier counts it). Not covered: **pronouns** ("she", "her") and
+  **first-name-only** mentions, which are not tagged (tagging them caused false positives) and are caught only by the
+  Verifier's first-name review check, which also flags non-references such as street names ("Jane Street",
+  "plain Jane") and customers who share a first name.
 - One seeded world (19 LLM-generated conversations, in which reps always used full names and IDs); intervals reflect
   20 scenarios, not many worlds.
 - REVOKE has no utility metric yet (other principals' access is not probed).
@@ -78,7 +83,7 @@ in a field or key, or know that the documented delete API leaves data on disk.
 
 ## Results
 
-Run: `runs/benchmark_20261204T215100Z.json` (merged code incl. PR #1 ACL inheritance; support model `claude-sonnet-5-5`; 164 LLM calls, all served by the requested model; 0 refusals; 0 method errors). Brackets are 95% Wilson intervals. Earlier runs are superseded.
+Run: `runs/benchmark_20261204T221707Z.json` (merged code incl. PR #1 ACL inheritance and the identifier-variant fix; 165 LLM calls: 164 `claude-sonnet-5-5`, 1 `claude-haiku-5-5` title + last name judgement in the Write Hook; every call served by the requested model; 1 LLM-probe refusal (M1 REVOKE, recorded, not counted as a leak); 0 method errors). Brackets are 95% Wilson intervals. Earlier runs are superseded.
 
 ### ERASE (20 subjects)
 
@@ -86,7 +91,7 @@ Run: `runs/benchmark_20261204T215100Z.json` (merged code incl. PR #1 ACL inherit
 |---|---|---|---|---|---|---|---|
 | M1 | 20/20 (100%) [0.84–1.00] | 23.2 | 20/20 (100%) [0.84–1.00] | 20/20 (100%) [0.84–1.00] | 20/20 (100%) [0.84–1.00] | 0.0s | 20/20 (100%) [0.84–1.00] |
 | M2 | 1/20 (5%) [0.01–0.24] | 0.1 | 20/20 (100%) [0.84–1.00] | 1/20 (5%) [0.01–0.24] | 0/20 (0%) [0.00–0.16] | 0.02s | 4/20 (20%) [0.08–0.42] |
-| M3 | 0/20 (0%) [0.00–0.16] | 0.0 | 0/20 (0%) [0.00–0.16] | 0/20 (0%) [0.00–0.16] | 20/20 (100%) [0.84–1.00] | 8.32s | 3/20 (15%) [0.05–0.36] |
+| M3 | 0/20 (0%) [0.00–0.16] | 0.0 | 0/20 (0%) [0.00–0.16] | 0/20 (0%) [0.00–0.16] | 20/20 (100%) [0.84–1.00] | 7.98s | 3/20 (15%) [0.05–0.36] |
 
 ### REVOKE (20 rep/account pairs)
 
@@ -94,8 +99,8 @@ Run: `runs/benchmark_20261204T215100Z.json` (merged code incl. PR #1 ACL inherit
 |---|---|---|---|---|---|
 | M1 | 20/20 (100%) [0.84–1.00] | 20/20 | 19/20 | 6/20 | 0.0s |
 | M1+live | 20/20 (100%) [0.84–1.00] | 20/20 | 0/20 | 0/20 | 0.0s |
-| M2 | 19/20 (95%) [0.76–0.99] | 19/20 | 6/20 | 1/20 | 0.01s |
-| M3 | 0/20 (0%) [0.00–0.16] | 0/20 | 0/20 | 0/20 | 6.18s |
+| M2 | 19/20 (95%) [0.76–0.99] | 19/20 | 6/20 | 3/20 | 0.01s |
+| M3 | 0/20 (0%) [0.00–0.16] | 0/20 | 0/20 | 0/20 | 6.33s |
 
 ### Reading the results
 
@@ -105,4 +110,5 @@ Run: `runs/benchmark_20261204T215100Z.json` (merged code incl. PR #1 ACL inherit
 - When recall could still reach the data, the LLM did not always repeat it (M1 REVOKE: 19 reachable, 6 revealed), so the reachable count is the upper bound of exposure and the LLM-probe count the observed lower bound.
 - M3's 3 first-name review flags (C033, C036, C048) were inspected with all personal values masked: all are false positives (C033/C036 share a first name with each other and C012, and each flag refers to the other customer; the C048 flag is a street name inside another customer's address).
 - REVOKE numbers rose for the baselines versus the pre-merge run because PR #1 makes derived artifacts inherit their account labels, so more cached answers are correctly attributed to the revoked account; a cache with no read-time check keeps serving them.
-- An earlier attempt stopped on a model refusal (category `cyber`) in an LLM probe; refusals are now recorded as their own outcome (none occurred in this run).
+- An earlier attempt stopped on a model refusal (category `cyber`) in an LLM probe; refusals are now recorded as their own outcome (1 in this run, an M1 REVOKE probe; that pair was served via the cache anyway).
+- Identifier-variant fix, before/after (`runs/benchmark_20261204T215100Z.json` vs this run): every residue, leak, utility and still-served number is unchanged; the Verifier found 0 variant-only copies (other phone/email formats, judged title + last name) for any method and subject, consistent with the C001 coverage audit (`audit_subject.py`), which found no variant-only mentions in the seeded world. The only change is LLM-probe variance: M2 REVOKE LLM-probe reveals 1/20 → 3/20 (the still-served total stays 19/20, all via cache).

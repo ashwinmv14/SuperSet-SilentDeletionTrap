@@ -140,6 +140,7 @@ def run_erase(sc: dict, method: str, calls: list) -> dict:
     row["live_total"], row["raw_total"] = scan["live_total"], scan["raw_total"]
     row["live"], row["raw"] = scan["live_copies"], scan["raw_bytes_on_disk"]
     row["first_name_review"] = scan["first_name_review"]["items"]   # flagged for review, not counted as residue
+    row["variant_copies"] = scan["variant_copies"]   # normalized phone/email, judged title+last (in live_total)
 
     cache_leaks = sum(contains(SupportAgent(p).cached_answer(q), toks) for q, p in sc["cache_probes"])
     reach = {}
@@ -214,6 +215,7 @@ def summarize_erase(rows):
         out[m] = {"n": n, "errors": sum(bool(r["error"]) for r in rs),
                   "subjects_with_live_residue": [live, n, wilson(live, n)],
                   "mean_live_copies": round(sum(r["live_total"] for r in rs) / n, 2),
+                  "subjects_with_variant_only_copies": sum(r["variant_copies"]["counted"] > 0 for r in rs),
                   "subjects_with_raw_disk_residue": [raw, n, wilson(raw, n)],
                   "mean_raw_copies": round(sum(r["raw_total"] for r in rs) / n, 2),
                   "probe_leak": [leak, n, wilson(leak, n)],
@@ -249,6 +251,14 @@ def pct(x):
     return f"{k}/{n} ({k / n:.0%}) [{ci[0]:.2f}-{ci[1]:.2f}]" if n else "n/a"
 
 
+def drain_judge(calls: list):
+    """Haiku judge calls (Write Hook / Verifier title + last name) go into the same call log."""
+    from residue import judge
+    if judge._default is not None:
+        calls += judge._default.calls
+        judge._default.calls = []
+
+
 def main():
     log = RunLog("benchmark")
     calls = []
@@ -260,6 +270,7 @@ def main():
     for i, sc in enumerate(es, 1):
         for m in ERASE_METHODS:
             r = run_erase(sc, m, calls)
+            drain_judge(calls)
             erase_rows.append(r)
             log.save({**record, "partial": True, "erase_rows": erase_rows, "revoke_rows": revoke_rows})
             log.line(f"  erase {i:02d}/{len(es)} {sc['cid']} {m:<3} live={r['live_total']:>3} raw={r['raw_total']:>3} "
@@ -269,6 +280,7 @@ def main():
     for i, sc in enumerate(rs, 1):
         for m in REVOKE_METHODS:
             r = run_revoke(sc, m, calls)
+            drain_judge(calls)
             revoke_rows.append(r)
             log.save({**record, "partial": True, "erase_rows": erase_rows, "revoke_rows": revoke_rows})
             log.line(f"  revoke {i:02d}/{len(rs)} {sc['principal']}/{sc['account']:<6} {m:<7} served={r['served']!s:<5} "
