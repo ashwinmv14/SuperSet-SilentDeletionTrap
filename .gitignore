@@ -13,4 +13,5 @@ chroma_data/
 chroma*/
 *.sqlite3
 data/
-runs/
+runs/*
+!runs/benchmark_*.json

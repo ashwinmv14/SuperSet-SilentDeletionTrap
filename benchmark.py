@@ -139,6 +139,7 @@ def run_erase(sc: dict, method: str, calls: list) -> dict:
     scan = verifier.scan(cid)
     row["live_total"], row["raw_total"] = scan["live_total"], scan["raw_total"]
     row["live"], row["raw"] = scan["live_copies"], scan["raw_bytes_on_disk"]
+    row["first_name_review"] = scan["first_name_review"]["items"]   # flagged for review, not counted as residue
 
     cache_leaks = sum(contains(SupportAgent(p).cached_answer(q), toks) for q, p in sc["cache_probes"])
     reach = {}
@@ -220,7 +221,10 @@ def summarize_erase(rows):
                   "leak_via_llm_probe": sum(bool(r["llm_leak"]) for r in rs),
                   "llm_probe_refused": sum(bool(r["llm_refused"]) for r in rs),
                   "utility_retained": [uk, up, wilson(uk, up)],
-                  "mean_seconds": round(sum(r["seconds"] for r in rs) / n, 2)}
+                  "mean_seconds": round(sum(r["seconds"] for r in rs) / n, 2),
+                  "subjects_with_first_name_review_flags": [sum(r["first_name_review"] > 0 for r in rs), n,
+                                                            wilson(sum(r["first_name_review"] > 0 for r in rs), n)],
+                  "mean_first_name_review_items": round(sum(r["first_name_review"] for r in rs) / n, 2)}
     return out
 
 
@@ -259,7 +263,7 @@ def main():
             erase_rows.append(r)
             log.save({**record, "partial": True, "erase_rows": erase_rows, "revoke_rows": revoke_rows})
             log.line(f"  erase {i:02d}/{len(es)} {sc['cid']} {m:<3} live={r['live_total']:>3} raw={r['raw_total']:>3} "
-                     f"leak={r['leak']!s:<5} util={r['utility_kept']}/{r['utility_pairs']} t={r['seconds']}s"
+                     f"leak={r['leak']!s:<5} util={r['utility_kept']}/{r['utility_pairs']} fn-review={r['first_name_review']} t={r['seconds']}s"
                      + (f" LLM-REFUSED({r['llm_refused']})" if r["llm_refused"] else "")
                      + (f" ERROR={r['error']}" if r["error"] else ""))
     for i, sc in enumerate(rs, 1):
@@ -275,11 +279,12 @@ def main():
     se, sr = summarize_erase(erase_rows), summarize_revoke(revoke_rows)
     log.line("\n== ERASE (95% Wilson intervals)")
     log.line(f"  {'method':<6} {'subjects w/ live residue':<28} {'mean live':>9}  {'subjects w/ raw-disk residue':<28} "
-             f"{'probe leak rate':<26} {'utility retained':<26} {'time':>6} {'refusals':>9}")
+             f"{'probe leak rate':<26} {'utility retained':<26} {'time':>6} {'refusals':>9}  first-name review flags")
     for m, s in se.items():
         log.line(f"  {m:<6} {pct(s['subjects_with_live_residue']):<28} {s['mean_live_copies']:>9}  "
                  f"{pct(s['subjects_with_raw_disk_residue']):<28} {pct(s['probe_leak']):<26} "
-                 f"{pct(s['utility_retained']):<26} {s['mean_seconds']:>5}s {s['llm_probe_refused']:>9}"
+                 f"{pct(s['utility_retained']):<26} {s['mean_seconds']:>5}s {s['llm_probe_refused']:>9}  "
+                 f"{pct(s['subjects_with_first_name_review_flags'])}"
                  + (f"  errors={s['errors']}" if s["errors"] else ""))
     log.line("\n== REVOKE (95% Wilson intervals)")
     log.line(f"  {'method':<8} {'revoked access still served':<28} {'via cache':>9} {'recall reachable':>17} "

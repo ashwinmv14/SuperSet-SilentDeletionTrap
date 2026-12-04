@@ -4,6 +4,7 @@ Two levels per store: live copies (what the store's query API returns) and raw b
 (deleted data can survive in SQLite free pages or Chroma's write-ahead log).
 """
 import json
+import re
 import os
 
 from residue import config, hook, keys, stores
@@ -31,6 +32,44 @@ def _trace_hits(tokens) -> int:
     return n
 
 
+def _live_texts() -> list[tuple[str, str]]:
+    """(store, text) for every free-text item still readable: chat, memory, cache (question + answer), vectors,
+    and trace fields that are plain or still decryptable."""
+    d = stores.db()
+    out = [("chat_log", r[0]) for r in d.execute("SELECT content FROM chat_log")]
+    out += [("memory", r[0]) for r in d.execute("SELECT content FROM memory")]
+    out += [("response_cache", (r[0] or "") + "\n" + (r[1] or "")) for r in d.execute("SELECT question, answer FROM response_cache")]
+    out += [("vector", doc) for doc in stores.vectors().get(include=["documents"])["documents"]]
+    if config.TRACES_PATH.exists():
+        for line in config.TRACES_PATH.read_text().splitlines():
+            for f in json.loads(line)["fields"].values():
+                t = f["plain"] if "plain" in f else keys.decrypt(f["ct"], f["enc_sids"])
+                if t:
+                    out.append(("traces", t))
+    return [(s, t) for s, t in out if t]
+
+
+def first_name_review(customer_id: str) -> dict:
+    """Independent first-name check (flags for human review; never tags, never counted as residue).
+    Counts live free-text items that mention the customer's first name as a whole word, case-insensitive
+    (covers "Jane's", "Jane’s", "jane"), after masking every OTHER customer's full name, so "Jane Okafor" or
+    another customer whose surname equals this first name is not flagged."""
+    fixture = json.loads(config.CANARIES_PATH.read_text())
+    name = fixture[customer_id]["name"]
+    first = name.split()[0]
+    others = {c["name"] for cid, c in fixture.items() if cid != customer_id}
+    others |= {r[0] for r in stores.db().execute("SELECT name FROM customers WHERE customer_id != ?", (customer_id,))}
+    mask = [re.compile(re.escape(n), re.I) for n in sorted(others, key=len, reverse=True) if n]
+    pat = re.compile(r"(?<!\w)" + re.escape(first) + r"(?!\w)", re.I)
+    by_store = {}
+    for store, text in _live_texts():
+        for m in mask:
+            text = m.sub(" ", text)
+        if pat.search(text):
+            by_store[store] = by_store.get(store, 0) + 1
+    return {"items": sum(by_store.values()), "by_store": by_store}
+
+
 def scan(customer_id: str) -> dict:
     tokens = json.loads(config.CANARIES_PATH.read_text())[customer_id]["tokens"]
     d = stores.db()
@@ -55,6 +94,7 @@ def scan(customer_id: str) -> dict:
            "chroma dir": sum(_raw_hits(chroma_files, t) for t in tokens),
            "traces.jsonl": sum(_raw_hits([str(config.TRACES_PATH)], t) for t in tokens)}
     return {"sid": hook.subject_id(customer_id), "live_copies": live,
+            "first_name_review": first_name_review(customer_id),
             "live_total": sum(live.values()), "raw_bytes_on_disk": raw, "raw_total": sum(raw.values())}
 
 

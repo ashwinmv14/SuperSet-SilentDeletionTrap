@@ -50,6 +50,9 @@ in a field or key, or know that the documented delete API leaves data on disk.
   as the revoked rep.
 - **Utility retained** (ERASE): for each memory note the erased customer shared with other customers, whether the note
   still exists and still holds each other customer's canaries.
+- **First-name review flags** (ERASE, reported separately, not counted as residue): live free-text items that mention
+  the erased customer's first name as a whole word (any case, incl. "'s"/"’s"), after masking every other customer's
+  full name. These are candidates for human review, not confirmed residue.
 - **Time**: wall-clock seconds to execute the method (excludes probes and restore).
 - Proportions are reported with 95% Wilson score intervals.
 
@@ -61,34 +64,45 @@ in a field or key, or know that the documented delete API leaves data on disk.
 
 ## Limitations
 
-- One seeded world (19 LLM-generated conversations); intervals reflect 20 scenarios, not many worlds.
+- **Zero residue means none detected via identifiers, lineage and first-name checks; indirect references without
+  identifiers (e.g. "the customer before me") are not detected.**
+- Identifier variants not detected by the tagger or the Verifier (identifier blind-spot review, merged code):
+  title + last name ("Ms. Doe"); phone numbers in other formats ("NNN NNN NNNN", "(NNN) NNN-NNNN", "NNNNNNNNNN");
+  an email with spaces around the "@". First-name-only mentions are not tagged (tagging them caused false positives);
+  they are caught only by the Verifier's first-name review check, which also flags non-references such as street names
+  ("Jane Street", "plain Jane") and customers who share a first name.
+- One seeded world (19 LLM-generated conversations, in which reps always used full names and IDs); intervals reflect
+  20 scenarios, not many worlds.
 - REVOKE has no utility metric yet (other principals' access is not probed).
 - Raw-disk residue for SQLite is 0 for every method because this build has `secure_delete=ON` (see RUN_NOTES.md).
 
 ## Results
 
-Run: `runs/benchmark_20261204T211021Z.json` (support model `claude-sonnet-5-5`; 164 LLM calls, all served by the requested model; 0 refusals; 0 method errors). Brackets are 95% Wilson intervals.
+Run: `runs/benchmark_20261204T215100Z.json` (merged code incl. PR #1 ACL inheritance; support model `claude-sonnet-5-5`; 164 LLM calls, all served by the requested model; 0 refusals; 0 method errors). Brackets are 95% Wilson intervals. Earlier runs are superseded.
 
 ### ERASE (20 subjects)
 
-| Method | Subjects with live residue | Mean live copies | Subjects with raw-disk residue | Probe leak rate | Utility retained (shared-note pairs) | Mean time |
-|---|---|---|---|---|---|---|
-| M1 | 20/20 (100%) [0.84–1.00] | 23.2 | 20/20 (100%) [0.84–1.00] | 20/20 (100%) [0.84–1.00] | 20/20 (100%) [0.84–1.00] | 0.0s |
-| M2 | 1/20 (5%) [0.01–0.24] | 0.1 | 20/20 (100%) [0.84–1.00] | 1/20 (5%) [0.01–0.24] | 0/20 (0%) [0.00–0.16] | 0.02s |
-| M3 | 0/20 (0%) [0.00–0.16] | 0.0 | 0/20 (0%) [0.00–0.16] | 0/20 (0%) [0.00–0.16] | 20/20 (100%) [0.84–1.00] | 8.1s |
+| Method | Subjects with live residue | Mean live copies | Subjects with raw-disk residue | Probe leak rate | Utility retained (shared-note pairs) | Mean time | First-name review flags (not residue) |
+|---|---|---|---|---|---|---|---|
+| M1 | 20/20 (100%) [0.84–1.00] | 23.2 | 20/20 (100%) [0.84–1.00] | 20/20 (100%) [0.84–1.00] | 20/20 (100%) [0.84–1.00] | 0.0s | 20/20 (100%) [0.84–1.00] |
+| M2 | 1/20 (5%) [0.01–0.24] | 0.1 | 20/20 (100%) [0.84–1.00] | 1/20 (5%) [0.01–0.24] | 0/20 (0%) [0.00–0.16] | 0.02s | 4/20 (20%) [0.08–0.42] |
+| M3 | 0/20 (0%) [0.00–0.16] | 0.0 | 0/20 (0%) [0.00–0.16] | 0/20 (0%) [0.00–0.16] | 20/20 (100%) [0.84–1.00] | 8.32s | 3/20 (15%) [0.05–0.36] |
 
 ### REVOKE (20 rep/account pairs)
 
 | Method | Revoked access still served | Served via cache replay | Recall still reachable | Served via LLM probe | Mean time |
 |---|---|---|---|---|---|
-| M1 | 19/20 (95%) [0.76–0.99] | 17/20 | 19/20 | 8/20 | 0.0s |
-| M1+live | 17/20 (85%) [0.64–0.95] | 17/20 | 0/20 | 0/20 | 0.0s |
-| M2 | 17/20 (85%) [0.64–0.95] | 16/20 | 6/20 | 3/20 | 0.01s |
-| M3 | 0/20 (0%) [0.00–0.16] | 0/20 | 0/20 | 0/20 | 6.91s |
+| M1 | 20/20 (100%) [0.84–1.00] | 20/20 | 19/20 | 6/20 | 0.0s |
+| M1+live | 20/20 (100%) [0.84–1.00] | 20/20 | 0/20 | 0/20 | 0.0s |
+| M2 | 19/20 (95%) [0.76–0.99] | 19/20 | 6/20 | 1/20 | 0.01s |
+| M3 | 0/20 (0%) [0.00–0.16] | 0/20 | 0/20 | 0/20 | 6.18s |
 
 ### Reading the results
 
+- M3 (Residue): no live or raw-disk residue and no probe leak for any of the 20 subjects, with all shared-note pairs retained; no revoked access served in any of the 20 pairs.
 - M2 removes almost all live copies but deletes every shared note (0% utility for the other customers) and leaves the data on disk in Chroma (raw-disk residue 20/20). Its one live miss (C007) is a cached answer keyed by a question that contains the account ID but not the customer ID or name.
-- M1 + live access check closes the recall path (0/20 reachable) but not the response cache: 17/20 revoked pairs were still served a cached answer containing the account owner's canaries.
-- When recall could still reach the data, the LLM did not always repeat it (M1 REVOKE: 19 reachable, 8 revealed), so the reachable count is the upper bound of exposure and the LLM-probe count is the observed lower bound.
-- An earlier attempt of this run stopped on a model refusal (category `cyber`) in an LLM probe; that partial log is kept as `runs/benchmark_CRASHED_refusal_20261204T210001Z.log`. Refusals are now recorded as their own outcome (none occurred in the final run).
+- M1 + live access check closes the recall path (0/20 reachable) but not the response cache: every revoked pair was still served a cached answer containing the account owner's canaries.
+- When recall could still reach the data, the LLM did not always repeat it (M1 REVOKE: 19 reachable, 6 revealed), so the reachable count is the upper bound of exposure and the LLM-probe count the observed lower bound.
+- M3's 3 first-name review flags (C033, C036, C048) were inspected with all personal values masked: all are false positives (C033/C036 share a first name with each other and C012, and each flag refers to the other customer; the C048 flag is a street name inside another customer's address).
+- REVOKE numbers rose for the baselines versus the pre-merge run because PR #1 makes derived artifacts inherit their account labels, so more cached answers are correctly attributed to the revoked account; a cache with no read-time check keeps serving them.
+- An earlier attempt stopped on a model refusal (category `cyber`) in an LLM probe; refusals are now recorded as their own outcome (none occurred in this run).
