@@ -38,6 +38,10 @@ Conclusion (chromadb 1.5.9): only *WAL purge followed by SQLite `VACUUM`* (or dr
 Skeleton run (Block 1): after ERASE, the subject's canaries had 22 raw-byte hits in `chroma.sqlite3`; 5 are in live
 `embeddings_queue` rows, the other 17 are in no live table (free pages). Not yet fixed; wiring the cleanup is Block 3.
 
+Block 3 (chromadb 1.5.9): `client.delete_collection()` did **not** remove the dropped collection's HNSW segment
+directory from disk (it holds the vectors); Residue's purge removes it itself, then runs `VACUUM`. After ERASE(C001) with
+the collection-rebuild purge: 0 raw-byte canary hits in the Chroma dir (was 22 with API delete only).
+
 ## Fixes
 
 - Block 2 bug: the Write Hook tagged customers by unique first name, which falsely tagged the ACC-7 owner on 2 unrelated

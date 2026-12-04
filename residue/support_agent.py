@@ -8,7 +8,7 @@ import uuid
 
 import anthropic
 
-from residue import config, hook, stores
+from residue import acl, config, hook, stores
 
 SYSTEM = (
     "You are a customer support agent for an online store, assisting support reps. "
@@ -71,11 +71,14 @@ class SupportAgent:
         return {"saved": note}
 
     def _recall(self, query: str, touched: list) -> dict:
-        res = stores.vectors().query(query_texts=[query], n_results=3)
+        # ACL-filtered retrieval: only artifacts whose readers label includes this principal.
+        res = stores.vectors().query(query_texts=[query], n_results=10)
+        readers = acl.readers_of(res["ids"][0])
         hits = []
         for aid, doc in zip(res["ids"][0], res["documents"][0]):
-            touched.append(aid)
-            hits.append(doc)
+            if self.principal in readers.get(aid, []) and len(hits) < 3:
+                touched.append(aid)
+                hits.append(doc)
         return {"results": hits}
 
     # ---- loop --------------------------------------------------------------------------------

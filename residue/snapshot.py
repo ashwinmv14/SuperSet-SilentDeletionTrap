@@ -10,7 +10,7 @@ import shutil
 from residue import config, stores
 from residue.graph import driver
 
-NODE_KEY = {"Subject": "sid", "Artifact": "aid", "Principal": "pid", "Account": "acc_id"}
+NODE_KEY = {"Subject": "sid", "Artifact": "aid", "Principal": "pid", "Account": "acc_id", "Receipt": "receipt_hash"}
 FILES = [config.DB_PATH, config.TRACES_PATH, config.CANARIES_PATH]
 
 
