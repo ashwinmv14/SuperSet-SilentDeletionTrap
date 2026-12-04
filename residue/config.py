@@ -13,7 +13,8 @@ NEO4J_URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.environ.get("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", "hackathon123")
 
-DATA_DIR = ROOT / "data"
+# RESIDUE_WORLD_DIR: a separate working copy of the world (the UI uses data/ui_world); default is data/.
+DATA_DIR = Path(os.environ["RESIDUE_WORLD_DIR"]).resolve() if os.environ.get("RESIDUE_WORLD_DIR") else ROOT / "data"
 CHROMA_DIR = DATA_DIR / "chroma_data"
 RUNS_DIR = ROOT / "runs"
 
@@ -33,4 +34,5 @@ SUBJECT_HMAC_KEY = os.environ.get("SUBJECT_HMAC_KEY", "residue-dev-hmac-key").en
 
 SUPPORT_MODEL = "claude-sonnet-5-5"
 TRACES_PATH = DATA_DIR / "traces.jsonl"       # append-only; personal fields encrypted per subject
-SNAPSHOT_DIR = DATA_DIR / "snapshots"
+SNAPSHOT_DIR = ROOT / "data" / "snapshots"   # snapshots are shared and only read by the UI
+UI_LOCK = ROOT / "data" / "ui.lock"          # present (with a live PID) while the UI runs; benchmark.py refuses to run

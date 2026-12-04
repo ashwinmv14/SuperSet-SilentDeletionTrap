@@ -259,7 +259,21 @@ def drain_judge(calls: list):
         judge._default.calls = []
 
 
+def ui_running() -> bool:
+    if not config.UI_LOCK.exists():
+        return False
+    try:
+        os.kill(int(config.UI_LOCK.read_text().strip()), 0)
+        return True
+    except (ValueError, ProcessLookupError, PermissionError):
+        return False
+
+
 def main():
+    if ui_running():
+        sys.exit("refusing to run: the Streamlit UI is running (data/ui.lock). Stop it first.")
+    if os.environ.get("RESIDUE_WORLD_DIR"):
+        sys.exit("refusing to run: RESIDUE_WORLD_DIR is set (that is the UI's world). Unset it.")
     log = RunLog("benchmark")
     calls = []
     record = {"run": "benchmark", "ts": log.ts, "snapshot": "seeded", "support_model": config.SUPPORT_MODEL}

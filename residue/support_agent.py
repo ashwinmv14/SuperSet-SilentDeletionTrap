@@ -67,6 +67,18 @@ class SupportAgent:
         self.messages = []
         self.calls = []  # one entry per LLM call: models, stop reason, tool names. No content.
         self.client = anthropic.Anthropic(api_key=config.require_api_key())
+        # Customer self-service (UI): a customer principal (e.g. C001) may read only their own account.
+        row = stores.db().execute("SELECT account_id FROM customers WHERE customer_id=?", (principal,)).fetchone()
+        self.own_account = row[0] if row else None
+        self.system = SYSTEM if self.own_account is None else (
+            SYSTEM + f" In this session you are talking directly to customer {principal}, not a rep: they may only "
+                     f"see their own record and notes.")
+
+    def _has_account(self, account: str) -> bool:
+        if self.own_account is not None:
+            return account == self.own_account
+        return stores.db().execute("SELECT 1 FROM rep_account_access WHERE rep_id=? AND account_id=?",
+                                   (self.principal, account)).fetchone() is not None
 
     # ---- tools -------------------------------------------------------------------------------
     def _lookup_customer(self, query: str, touched: list) -> dict:
@@ -76,9 +88,7 @@ class SupportAgent:
                         (q, q, q)).fetchone()
         if row is None:
             return {"error": "no such customer"}
-        ok = d.execute("SELECT 1 FROM rep_account_access WHERE rep_id=? AND account_id=?",
-                       (self.principal, row["account_id"])).fetchone()
-        if not ok:
+        if not self._has_account(row["account_id"]):
             return {"error": f"access denied: {self.principal} cannot read {row['account_id']}"}
         touched.append(row["aid"])
         return {k: row[k] for k in ("customer_id", "name", "email", "phone", "nickname", "address", "account_id")}
@@ -90,6 +100,8 @@ class SupportAgent:
         return {"saved": note}
 
     def _may_read(self, aid: str) -> bool:
+        if self.own_account is not None:     # customer: only artifacts labelled with exactly their own account
+            return acl.account_labels_of([aid]).get(aid, []) == [self.own_account]
         if self.access_mode == "stored":
             return self.principal in acl.readers_of([aid]).get(aid, [])
         accounts = acl.account_labels_of([aid]).get(aid, [])
@@ -155,7 +167,7 @@ class SupportAgent:
         while True:
             # No fallbacks: every call stays on the named model; a refusal is a visible failure.
             resp = self.client.messages.create(
-                model=config.SUPPORT_MODEL, max_tokens=16000, system=SYSTEM, tools=TOOLS,
+                model=config.SUPPORT_MODEL, max_tokens=16000, system=self.system, tools=TOOLS,
                 messages=self.messages, output_config={"effort": "medium"},
             )
             tools_called = [b.name for b in resp.content if b.type == "tool_use"]
