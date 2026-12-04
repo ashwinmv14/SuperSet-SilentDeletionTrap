@@ -1,0 +1,9 @@
+anthropic
+chromadb
+sentence-transformers
+neo4j
+faker
+cryptography
+streamlit
+pyvis
+python-dotenv

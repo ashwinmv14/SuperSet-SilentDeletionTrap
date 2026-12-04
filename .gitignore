@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# local data
+chroma_data/
+chroma*/
+*.sqlite3
+data/
+runs/

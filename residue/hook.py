@@ -1,0 +1,130 @@
+"""Write Hook: every write to every store goes through write().
+
+It (1) detects which customers the content mentions, (2) tags the artifact with pseudonymous
+subject IDs and an ACL label, (3) performs the store write, and (4) records lineage in Neo4j.
+The graph only ever receives HMAC subject IDs, artifact IDs, store names and account IDs.
+"""
+import hashlib
+import hmac
+import json
+import re
+import uuid
+from datetime import datetime, timezone
+
+from residue import config, keys, stores
+from residue.graph import driver
+
+
+def subject_id(customer_id: str) -> str:
+    return hmac.new(config.SUBJECT_HMAC_KEY, customer_id.encode(), hashlib.sha256).hexdigest()[:24]
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def detect_customers(text: str) -> set[str]:
+    """Deterministic subject detection, case-insensitive whole-token match on: customer ID, full name, phone,
+    nickname, email. No first-name matching (it caused false tags, see RUN_NOTES.md). Mentions by first name
+    alone are covered by lineage: derived artifacts inherit their parents' subjects."""
+    found, low = set(), text.lower()
+    for r in stores.db().execute("SELECT customer_id, name, phone, nickname, email FROM customers"):
+        needles = [r["customer_id"], r["name"], r["phone"], r["nickname"], r["email"]]
+        if any(n and re.search(r"(?<!\w)" + re.escape(n.lower()) + r"(?!\w)", low) for n in needles):
+            found.add(r["customer_id"])
+    return found
+
+
+def _accounts_for(customer_ids) -> list[str]:
+    if not customer_ids:
+        return []
+    q = "SELECT account_id FROM accounts WHERE customer_id IN (%s)" % ",".join("?" * len(customer_ids))
+    return sorted(r[0] for r in stores.db().execute(q, list(customer_ids)))
+
+
+def _parent_subjects(parents) -> set[str]:
+    """Derived artifacts inherit their parents' subjects (sids) from the graph."""
+    if not parents:
+        return set()
+    with driver().session() as s:
+        rows = s.run(
+            "MATCH (s:Subject)-[:MENTIONED_IN]->(p:Artifact) WHERE p.aid IN $parents RETURN DISTINCT s.sid AS sid",
+            parents=list(parents),
+        )
+        return {r["sid"] for r in rows}
+
+
+def _store_write(store: str, aid: str, text: str, payload: dict, customer_ids: set[str]):
+    d = stores.db()
+    if store == "customer_db":
+        d.execute(
+            "INSERT INTO customers(customer_id,name,email,phone,nickname,address,account_id,aid) VALUES(?,?,?,?,?,?,?,?)",
+            (payload["customer_id"], payload["name"], payload["email"], payload["phone"],
+             payload["nickname"], payload["address"], payload["account_id"], aid),
+        )
+    elif store == "chat_log":
+        d.execute("INSERT INTO chat_log VALUES(?,?,?,?,?,?)",
+                  (aid, payload["session_id"], payload["principal"], payload["role"], text, _now()))
+    elif store == "memory":
+        d.execute("INSERT INTO memory VALUES(?,?,?)", (aid, text, _now()))
+    elif store == "response_cache":
+        d.execute("INSERT INTO response_cache VALUES(?,?,?,?,?)",
+                  (aid, payload["question_hash"], payload["principal"], text, _now()))
+    elif store == "vector":
+        stores.vectors().add(
+            ids=[aid], documents=[text],
+            metadatas=[{"customer_ids": ",".join(sorted(customer_ids)), "source": payload.get("source", "")}],
+        )
+    elif store == "traces":
+        # Append-only. Each field is encrypted under the keys of every subject it mentions.
+        fields = {}
+        for k, v in payload["fields"].items():
+            v = v if isinstance(v, str) else json.dumps(v)
+            fsids = sorted(subject_id(c) for c in detect_customers(v))
+            fields[k] = {"enc_sids": fsids, "ct": keys.encrypt(v, fsids)} if fsids else {"plain": v}
+        span = {"aid": aid, "ts": _now(), "session_id": payload.get("session_id"),
+                "name": payload["name"], "model": payload.get("model"), "fields": fields}
+        with open(config.TRACES_PATH, "a") as f:
+            f.write(json.dumps(span) + "\n")
+    else:
+        raise ValueError(f"unknown store {store}")
+
+
+def write(store: str, kind: str, text: str, payload: dict | None = None,
+          customer_ids=(), parents=()) -> str:
+    """Write one artifact through the hook. Returns its artifact id (aid)."""
+    payload = payload or {}
+    aid = f"{kind}:{uuid.uuid4().hex[:12]}"
+    if store == "customer_db":
+        aid = f"db_row:{payload['customer_id']}"
+
+    cids = set(customer_ids)
+    if store != "customer_db":
+        cids |= detect_customers(text)
+    sids = {subject_id(c) for c in cids} | _parent_subjects(parents)
+    accounts = _accounts_for(cids)
+    sensitivity = "personal" if sids else "none"
+
+    _store_write(store, aid, text, payload, cids)
+
+    with driver().session() as s:
+        s.run(
+            """
+            CREATE (a:Artifact {aid:$aid, store:$store, kind:$kind, acl:$acl,
+                                sensitivity:$sens, created_at:$ts})
+            WITH a
+            UNWIND $sids AS sid
+              MERGE (s:Subject {sid:sid})
+              MERGE (s)-[:MENTIONED_IN]->(a)
+            """,
+            aid=aid, store=store, kind=kind, acl=accounts, sens=sensitivity, ts=_now(), sids=sorted(sids),
+        )
+        if parents:
+            s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $parents AS pid "
+                  "MATCH (p:Artifact {aid:pid}) MERGE (p)-[:DERIVED_INTO]->(a)",
+                  aid=aid, parents=list(parents))
+        if accounts:
+            s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $accs AS acc "
+                  "MERGE (x:Account {acc_id:acc}) MERGE (x)-[:CONTAINS]->(a)",
+                  aid=aid, accs=accounts)
+    return aid
