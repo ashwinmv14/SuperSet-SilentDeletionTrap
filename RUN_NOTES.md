@@ -48,6 +48,8 @@ the collection-rebuild purge: 0 raw-byte canary hits in the Chroma dir (was 22 w
   memory notes (1 of them a single-customer note, making 11 "mixed" notes from 10 mixed conversations); fixed by tagging
   only on customer ID, full name, phone, nickname, email and graph parent links, then rebuilding and re-snapshotting the world.
 
+- Block 4: a benchmark LLM probe got `stop_reason=refusal` (category `cyber`) from claude-sonnet-5-5; with no fallback the run stopped visibly. Refusals are now recorded per probe as `llm_refused` and reported in the summary; the benchmark was re-run in full.
+
 ## Output policy
 
 `runs/*.json`, `runs/*.log`, `RUN_NOTES.md` and printed demo output contain only counts, content hashes, HMAC subject

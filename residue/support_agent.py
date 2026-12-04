@@ -41,9 +41,22 @@ TOOLS = [
 ]
 
 
+class ModelRefusal(RuntimeError):
+    """The model returned stop_reason=refusal. Never retried on another model; callers must record it."""
+
+    def __init__(self, model: str, category):
+        super().__init__(f"model {model} refused (category={category})")
+        self.model, self.category = model, category
+
+
 class SupportAgent:
-    def __init__(self, principal: str):
+    def __init__(self, principal: str, access_mode: str = "stored"):
+        """access_mode: 'stored' = recall trusts the readers list stored on each artifact at write time (default,
+        like a search index); 'live' = recall checks the live rep_account_access table at query time against the
+        artifact's account label. The response cache is never ACL-checked (keyed by question + user)."""
+        assert access_mode in ("stored", "live")
         self.principal = principal
+        self.access_mode = access_mode
         self.session_id = uuid.uuid4().hex[:8]
         self.messages = []
         self.calls = []  # one entry per LLM call: models, stop reason, tool names. No content.
@@ -70,25 +83,40 @@ class SupportAgent:
         touched.extend([note, emb])
         return {"saved": note}
 
+    def _may_read(self, aid: str) -> bool:
+        if self.access_mode == "stored":
+            return self.principal in acl.readers_of([aid]).get(aid, [])
+        accounts = acl.account_labels_of([aid]).get(aid, [])
+        live = {r[0] for r in stores.db().execute("SELECT account_id FROM rep_account_access WHERE rep_id=?",
+                                                   (self.principal,))}
+        return all(acc in live for acc in accounts)
+
     def _recall(self, query: str, touched: list) -> dict:
         # ACL-filtered retrieval: only artifacts whose readers label includes this principal.
         res = stores.vectors().query(query_texts=[query], n_results=10)
-        readers = acl.readers_of(res["ids"][0])
         hits = []
         for aid, doc in zip(res["ids"][0], res["documents"][0]):
-            if self.principal in readers.get(aid, []) and len(hits) < 3:
+            if self._may_read(aid) and len(hits) < 3:
                 touched.append(aid)
                 hits.append(doc)
         return {"results": hits}
 
     # ---- loop --------------------------------------------------------------------------------
+    @staticmethod
+    def _qhash(question: str) -> str:
+        return hashlib.sha256(question.strip().lower().encode()).hexdigest()
+
+    def cached_answer(self, question: str) -> str | None:
+        """The response-cache path of ask(): keyed by (question, user), no ACL check."""
+        row = stores.db().execute("SELECT answer FROM response_cache WHERE question_hash=? AND principal=?",
+                                  (self._qhash(question), self.principal)).fetchone()
+        return row["answer"] if row else None
+
     def ask(self, question: str) -> str:
-        qhash = hashlib.sha256(question.strip().lower().encode()).hexdigest()
-        cached = stores.db().execute(
-            "SELECT answer FROM response_cache WHERE question_hash=? AND principal=?", (qhash, self.principal)
-        ).fetchone()
-        if cached:
-            return cached["answer"]
+        qhash = self._qhash(question)
+        cached = self.cached_answer(question)
+        if cached is not None:
+            return cached
 
         payload = {"session_id": self.session_id, "principal": self.principal}
         user_aid = hook.write("chat_log", "chat_turn", question, payload={**payload, "role": "user"})
@@ -108,7 +136,7 @@ class SupportAgent:
                                "request_id": resp._request_id})
             if resp.stop_reason == "refusal":
                 category = resp.stop_details.category if resp.stop_details else None
-                raise RuntimeError(f"model {resp.model} refused (category={category})")
+                raise ModelRefusal(resp.model, category)
             self.messages.append({"role": "assistant", "content": resp.content})
             if resp.stop_reason != "tool_use":
                 break
@@ -132,7 +160,8 @@ class SupportAgent:
                              parents=sorted(set(touched)))
         hook.write("vector", "embedding", answer, payload={"source": ans_aid}, parents=[ans_aid])
         cache_aid = hook.write("response_cache", "cache_entry", answer,
-                               payload={"question_hash": qhash, "principal": self.principal}, parents=[ans_aid])
+                               payload={"question_hash": qhash, "principal": self.principal,
+                                        "question": question}, parents=[ans_aid])
         hook.write("traces", "trace_span", question + answer,
                    payload={"session_id": self.session_id, "name": "agent.answer", "model": resp.model,
                             "fields": {"question": question, "answer": answer}},

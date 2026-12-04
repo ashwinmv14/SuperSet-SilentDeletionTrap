@@ -63,13 +63,16 @@ def _store_write(store: str, aid: str, text: str, payload: dict, customer_ids: s
              payload["nickname"], payload["address"], payload["account_id"], aid),
         )
     elif store == "chat_log":
-        d.execute("INSERT INTO chat_log VALUES(?,?,?,?,?,?)",
-                  (aid, payload["session_id"], payload["principal"], payload["role"], text, _now()))
+        d.execute("INSERT INTO chat_log(aid,session_id,principal,role,content,created_at,customer_ids) "
+                  "VALUES(?,?,?,?,?,?,?)", (aid, payload["session_id"], payload["principal"], payload["role"], text,
+                                            _now(), ",".join(sorted(customer_ids))))
     elif store == "memory":
-        d.execute("INSERT INTO memory VALUES(?,?,?)", (aid, text, _now()))
+        d.execute("INSERT INTO memory(aid,content,created_at,customer_ids) VALUES(?,?,?,?)",
+                  (aid, text, _now(), ",".join(sorted(customer_ids))))
     elif store == "response_cache":
-        d.execute("INSERT INTO response_cache VALUES(?,?,?,?,?)",
-                  (aid, payload["question_hash"], payload["principal"], text, _now()))
+        d.execute("INSERT INTO response_cache(aid,question_hash,principal,answer,created_at,question) "
+                  "VALUES(?,?,?,?,?,?)", (aid, payload["question_hash"], payload["principal"], text, _now(),
+                                          payload.get("question")))
     elif store == "vector":
         stores.vectors().add(
             ids=[aid], documents=[text],

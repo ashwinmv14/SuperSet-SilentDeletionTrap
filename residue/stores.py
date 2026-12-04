@@ -15,11 +15,12 @@ CREATE TABLE IF NOT EXISTS accounts(account_id TEXT PRIMARY KEY, customer_id TEX
 CREATE TABLE IF NOT EXISTS reps(rep_id TEXT PRIMARY KEY, name TEXT);
 CREATE TABLE IF NOT EXISTS rep_account_access(rep_id TEXT, account_id TEXT, PRIMARY KEY(rep_id, account_id));
 CREATE TABLE IF NOT EXISTS chat_log(
-    aid TEXT PRIMARY KEY, session_id TEXT, principal TEXT, role TEXT, content TEXT, created_at TEXT);
-CREATE TABLE IF NOT EXISTS memory(aid TEXT PRIMARY KEY, content TEXT, created_at TEXT);
+    aid TEXT PRIMARY KEY, session_id TEXT, principal TEXT, role TEXT, content TEXT, created_at TEXT,
+    customer_ids TEXT);
+CREATE TABLE IF NOT EXISTS memory(aid TEXT PRIMARY KEY, content TEXT, created_at TEXT, customer_ids TEXT);
 CREATE TABLE IF NOT EXISTS subject_keys(sid TEXT PRIMARY KEY, key BLOB, created_at TEXT);
 CREATE TABLE IF NOT EXISTS response_cache(
-    aid TEXT PRIMARY KEY, question_hash TEXT, principal TEXT, answer TEXT, created_at TEXT);
+    aid TEXT PRIMARY KEY, question_hash TEXT, principal TEXT, answer TEXT, created_at TEXT, question TEXT);
 """
 
 SQLITE_STORES = {"customer_db": "customers", "chat_log": "chat_log", "memory": "memory", "response_cache": "response_cache"}
