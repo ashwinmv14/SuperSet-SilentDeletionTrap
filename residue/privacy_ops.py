@@ -129,7 +129,7 @@ Propose exactly one action per artifact:
   sources, so other customers keep their data; an embedding may be rebuilt only together with its parent note.
 - crypto_shred: for append-only trace spans: destroy the erased subject's key.
 - re_acl: for access revocations: re-label who may read the artifact and invalidate cached answers.
-Rules: ERASE tickets never use re_acl. Customer DB rows, chat turns and cache entries are hard_delete.
+Rules: ERASE tickets never use re_acl. Customer DB rows, order events, chat turns and cache entries are hard_delete.
 Trace spans are always crypto_shred on ERASE. REVOKE tickets use re_acl for every artifact.
 Prefer rebuild over hard_delete for mixed-subject memory notes, to preserve other customers' data.
 Give a short reason per artifact."""
@@ -172,8 +172,9 @@ def leaked_identifiers(text: str, identifiers) -> list[str]:
 
 
 class PrivacyOpsAgent:
-    def __init__(self, model: str = config.SUPPORT_MODEL):
+    def __init__(self, model: str = config.SUPPORT_MODEL, infer: bool = True):
         self.model = model
+        self.infer = infer   # ERASE first runs inferred-reference detection (residue.inferred, claude-haiku-5-5)
         self.client = anthropic.Anthropic(api_key=config.require_api_key())
         self.calls = []   # model logging: requested vs served, per call
         self.log = []     # structured execution log (IDs, counts, hashes only)
@@ -344,16 +345,26 @@ class PrivacyOpsAgent:
                 "principal": ticket.principal, "account": ticket.account,
                 "ts": datetime.now(timezone.utc).isoformat(),
                 "plan_hash": hashlib.sha256(json.dumps(sorted((p["aid"], p["action"]) for p in plan)).encode()).hexdigest(),
-                "action_counts": {a: sum(p["action"] == a for p in plan) for a in ACTIONS}}
+                "action_counts": {a: sum(p["action"] == a for p in plan) for a in ACTIONS},
+                **extra}
         body["receipt_hash"] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
         with driver().session() as s:
-            s.run("CREATE (r:Receipt) SET r = $b, r.action_counts = $ac",
-                  b={k: v for k, v in body.items() if k != "action_counts" and v is not None},
-                  ac=json.dumps(body["action_counts"]))
+            s.run("CREATE (r:Receipt) SET r = $b, r.action_counts = $ac, r.pending_human_review = $pr",
+                  b={k: v for k, v in body.items() if k not in ("action_counts", "pending_human_review") and v is not None},
+                  ac=json.dumps(body["action_counts"]), pr=json.dumps(body.get("pending_human_review", [])))
         return body
 
     # -- entry point --
     def handle(self, ticket: Ticket) -> dict:
+        inferred_res = None
+        if ticket.type == "ERASE" and self.infer:
+            # Before the graph query: add inferred MENTIONED_IN edges (p >= 0.8) and queue 0.5-0.8 for human review.
+            from residue import inferred, judge
+            jd = judge.Judge()
+            try:
+                inferred_res = inferred.run(ticket.customer_id, jd)
+            finally:
+                self.calls += jd.calls
         arts = affected(ticket)
         if ticket.type == "REVOKE":
             # Source of truth first: the ACL table and the graph's CAN_READ edge.
@@ -416,7 +427,13 @@ class PrivacyOpsAgent:
         else:
             result["re_acl"] = self._re_acl([by_aid[a] for a, act in action.items() if act == "re_acl"], ticket)
 
-        result["receipt"] = self._receipt(ticket, plan, {})
+        if inferred_res is not None:
+            from residue import inferred
+            result["inferred"] = inferred_res
+            pending = inferred.pending_review(ticket.customer_id)
+        else:
+            pending = []
+        result["receipt"] = self._receipt(ticket, plan, {"pending_human_review": pending})
         result["log"], result["llm_calls"] = self.log, self.calls
         return result
 

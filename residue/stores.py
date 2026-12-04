@@ -21,9 +21,14 @@ CREATE TABLE IF NOT EXISTS memory(aid TEXT PRIMARY KEY, content TEXT, created_at
 CREATE TABLE IF NOT EXISTS subject_keys(sid TEXT PRIMARY KEY, key BLOB, created_at TEXT);
 CREATE TABLE IF NOT EXISTS response_cache(
     aid TEXT PRIMARY KEY, question_hash TEXT, principal TEXT, answer TEXT, created_at TEXT, question TEXT);
+CREATE TABLE IF NOT EXISTS orders(
+    aid TEXT PRIMARY KEY, order_id TEXT, customer_id TEXT, city TEXT, event_date TEXT, event TEXT);
+CREATE TABLE IF NOT EXISTS review_queue(
+    aid TEXT, sid_hash TEXT, confidence REAL, created_at TEXT, status TEXT, PRIMARY KEY(aid, sid_hash));
 """
 
-SQLITE_STORES = {"customer_db": "customers", "chat_log": "chat_log", "memory": "memory", "response_cache": "response_cache"}
+SQLITE_STORES = {"customer_db": "customers", "chat_log": "chat_log", "memory": "memory", "response_cache": "response_cache",
+                 "orders": "orders"}
 
 _db = None
 _collection = None

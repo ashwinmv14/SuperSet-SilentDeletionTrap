@@ -50,6 +50,10 @@ the collection-rebuild purge: 0 raw-byte canary hits in the Chroma dir (was 22 w
 
 - Block 4: a benchmark LLM probe got `stop_reason=refusal` (category `cyber`) from claude-sonnet-5-5; with no fallback the run stopped visibly. Refusals are now recorded per probe as `llm_refused` and reported in the summary; the benchmark was re-run in full.
 - Identifier variants: the Write Hook and the Verifier missed phones in other formats, emails with different case or spaces around '@', and "Ms. <last name>". Both now match phones by their last 10 digits and emails lowercased with whitespace removed; title + last name is resolved by a `claude-haiku-5-5` judge (`residue/judge.py`, no fallback, served model logged). Tests: `tests/test_identifier_variants.py`. The C001 coverage audit (`audit_subject.py`) found no variant-only mentions in the seeded world before or after the fix, so the snapshot needed no re-tagging.
+- Inferred references: MENTIONED_IN edges now carry `method` (identifier / lineage / inferred) and `confidence`;
+  `migrate_inferred.py` backfilled the seeded world (338 identifier, 20 lineage, all 1.0), added a synthetic `orders`
+  store (2 events per customer) and kept the old snapshot as `seeded_pre_inferred`. Snapshots now keep relationship
+  properties; restore digest matches. Planted evaluation: `inferred_demo.py`.
 
 ## Output policy
 

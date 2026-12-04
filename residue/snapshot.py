@@ -21,9 +21,12 @@ def _export_graph() -> dict:
                      + " ".join(f"WHEN '{l}' THEN '{k}'" for l, k in NODE_KEY.items())
                      + " END] AS ka, type(r) AS type, labels(b)[0] AS lb, b[CASE labels(b)[0] "
                      + " ".join(f"WHEN '{l}' THEN '{k}'" for l, k in NODE_KEY.items())
-                     + " END] AS kb").data()
+                     + " END] AS kb, properties(r) AS props").data()
     nodes.sort(key=lambda n: (n["label"], str(n["props"].get(NODE_KEY[n["label"]]))))
     rels.sort(key=lambda r: (r["la"], str(r["ka"]), r["type"], r["lb"], str(r["kb"])))
+    for r in rels:
+        if not r["props"]:
+            del r["props"]   # keeps the export (and its hash) identical for relationships without properties
     return {"nodes": nodes, "rels": rels}
 
 
@@ -36,10 +39,11 @@ def _import_graph(g: dict):
                 s.run(f"UNWIND $rows AS p CREATE (n:{label}) SET n = p", rows=rows)
         groups = {}
         for r in g["rels"]:
-            groups.setdefault((r["la"], r["type"], r["lb"]), []).append({"ka": r["ka"], "kb": r["kb"]})
+            groups.setdefault((r["la"], r["type"], r["lb"]), []).append({"ka": r["ka"], "kb": r["kb"],
+                                                                          "props": r.get("props") or {}})
         for (la, t, lb), rows in groups.items():
             s.run(f"UNWIND $rows AS r MATCH (a:{la} {{{NODE_KEY[la]}: r.ka}}), (b:{lb} {{{NODE_KEY[lb]}: r.kb}}) "
-                  f"CREATE (a)-[:{t}]->(b)", rows=rows)
+                  f"CREATE (a)-[x:{t}]->(b) SET x = r.props", rows=rows)
 
 
 def save(name: str) -> str:

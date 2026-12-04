@@ -68,7 +68,16 @@ in a field or key, or know that the documented delete API leaves data on disk.
 ## Limitations
 
 - **Zero residue means none detected via identifiers, lineage and first-name checks; indirect references without
-  identifiers (e.g. "the customer before me") are not detected.**
+  identifiers (e.g. "the customer before me") are not detected.** Since the inferred-reference step (M3 ERASE only, see
+  below), an indirect reference is found only if it shares a quasi-identifier with the customer's records (an order ID,
+  or an event city within +-1 day of the event) and `claude-haiku-5-5` judges it as the customer.
+- Inferred references (`residue/inferred.py`, run at the start of every M3 ERASE): searches chat log, memory, response
+  cache and Chroma documents, not traces. p >= 0.8 writes an inferred edge (erased like any other); 0.5-0.8 goes to
+  `review_queue` and is listed in the receipt as pending human review (not erased); below 0.5 is ignored. Planted test
+  (`runs/inferred_20261204T223703Z.json`): 3/3 indirect references caught and erased, 0 missed, 0 false-positive edges;
+  of 2 same-city decoys, 1 ignored and 1 queued for review. One subject, 5 planted texts: not a rate estimate.
+- The benchmark run above predates the `orders` store and inferred detection (snapshot backup `seeded_pre_inferred`);
+  it has not been re-run since.
 - Identifier coverage (Write Hook and Verifier): exact customer ID, full name, nickname; phone by its last 10 digits
   in any format; email lowercased with whitespace removed; "Mr./Ms./Mrs./Dr. <last name>" resolved by a
   `claude-haiku-5-5` judge among the customers with that surname (an LLM decision: when it answers "unclear" or

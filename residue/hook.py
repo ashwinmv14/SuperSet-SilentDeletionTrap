@@ -105,6 +105,10 @@ def _store_write(store: str, aid: str, text: str, payload: dict, customer_ids: s
             (payload["customer_id"], payload["name"], payload["email"], payload["phone"],
              payload["nickname"], payload["address"], payload["account_id"], aid),
         )
+    elif store == "orders":
+        d.execute("INSERT INTO orders(aid,order_id,customer_id,city,event_date,event) VALUES(?,?,?,?,?,?)",
+                  (aid, payload["order_id"], payload["customer_id"], payload["city"], payload["event_date"],
+                   payload["event"]))
     elif store == "chat_log":
         d.execute("INSERT INTO chat_log(aid,session_id,principal,role,content,created_at,customer_ids) "
                   "VALUES(?,?,?,?,?,?,?)", (aid, payload["session_id"], payload["principal"], payload["role"], text,
@@ -136,6 +140,13 @@ def _store_write(store: str, aid: str, text: str, payload: dict, customer_ids: s
         raise ValueError(f"unknown store {store}")
 
 
+def _edges(ident_sids, parent_sids) -> list[dict]:
+    """MENTIONED_IN edge properties: method 'identifier' (detected in the content or explicitly attributed) wins over
+    'lineage' (inherited from a parent). Both have confidence 1.0; 'inferred' edges come from residue.inferred."""
+    return ([{"sid": s, "method": "identifier"} for s in sorted(ident_sids)]
+            + [{"sid": s, "method": "lineage"} for s in sorted(set(parent_sids) - set(ident_sids))])
+
+
 def write(store: str, kind: str, text: str, payload: dict | None = None,
           customer_ids=(), parents=()) -> str:
     """Write one artifact through the hook. Returns its artifact id (aid)."""
@@ -143,12 +154,15 @@ def write(store: str, kind: str, text: str, payload: dict | None = None,
     aid = f"{kind}:{uuid.uuid4().hex[:12]}"
     if store == "customer_db":
         aid = f"db_row:{payload['customer_id']}"
+    elif store == "orders":
+        aid = f"order:{payload['order_id']}"
 
     cids = set(customer_ids)
-    if store != "customer_db":
+    if store not in ("customer_db", "orders"):   # structured records: attribution is explicit
         cids |= detect_customers(text)
     parent_sids, parent_accounts = _parent_lineage(parents)
-    sids = {subject_id(c) for c in cids} | parent_sids
+    ident_sids = {subject_id(c) for c in cids}
+    sids = ident_sids | parent_sids
     accounts = sorted(set(_accounts_for(cids)) | parent_accounts)
     sensitivity = "personal" if sids else "none"
 
@@ -160,12 +174,13 @@ def write(store: str, kind: str, text: str, payload: dict | None = None,
             CREATE (a:Artifact {aid:$aid, store:$store, kind:$kind, acl:$acl, readers:$readers,
                                 sensitivity:$sens, created_at:$ts})
             WITH a
-            UNWIND $sids AS sid
-              MERGE (s:Subject {sid:sid})
-              MERGE (s)-[:MENTIONED_IN]->(a)
+            UNWIND $edges AS e
+              MERGE (s:Subject {sid:e.sid})
+              MERGE (s)-[r:MENTIONED_IN]->(a)
+              SET r.method = e.method, r.confidence = 1.0
             """,
             aid=aid, store=store, kind=kind, acl=accounts, readers=acl.readers_for(accounts),
-            sens=sensitivity, ts=_now(), sids=sorted(sids),
+            sens=sensitivity, ts=_now(), edges=_edges(ident_sids, parent_sids),
         )
         if parents:
             s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $parents AS pid "
@@ -186,7 +201,8 @@ def rewrite(aid: str, text: str, parents, payload: dict | None = None) -> dict:
         store = s.run("MATCH (a:Artifact {aid:$aid}) RETURN a.store AS st", aid=aid).single()["st"]
     cids = detect_customers(text)
     parent_sids, parent_accounts = _parent_lineage(parents)  # same inheritance rule as write()
-    sids = {subject_id(c) for c in cids} | parent_sids
+    ident_sids = {subject_id(c) for c in cids}
+    sids = ident_sids | parent_sids
     accounts = sorted(set(_accounts_for(cids)) | parent_accounts)
     if store == "memory":
         stores.db().execute("UPDATE memory SET content=? WHERE aid=?", (text, aid))
@@ -200,9 +216,10 @@ def rewrite(aid: str, text: str, parents, payload: dict | None = None) -> dict:
         s.run("MATCH (a:Artifact {aid:$aid}) OPTIONAL MATCH (a)<-[r:DERIVED_INTO|MENTIONED_IN|CONTAINS]-() DELETE r",
               aid=aid)
         s.run("MATCH (a:Artifact {aid:$aid}) SET a.acl=$acl, a.readers=$readers, a.rebuilt_at=$ts, "
-              "a.sensitivity=$sens WITH a UNWIND $sids AS sid MERGE (x:Subject {sid:sid}) MERGE (x)-[:MENTIONED_IN]->(a)",
+              "a.sensitivity=$sens WITH a UNWIND $edges AS e MERGE (x:Subject {sid:e.sid}) "
+              "MERGE (x)-[r:MENTIONED_IN]->(a) SET r.method = e.method, r.confidence = 1.0",
               aid=aid, acl=accounts, readers=acl.readers_for(accounts), ts=_now(),
-              sens="personal" if sids else "none", sids=sorted(sids))
+              sens="personal" if sids else "none", edges=_edges(ident_sids, parent_sids))
         s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $parents AS pid MATCH (p:Artifact {aid:pid}) "
               "MERGE (p)-[:DERIVED_INTO]->(a)", aid=aid, parents=list(parents))
         s.run("MATCH (a:Artifact {aid:$aid}) UNWIND $accs AS acc MERGE (x:Account {acc_id:acc}) "
