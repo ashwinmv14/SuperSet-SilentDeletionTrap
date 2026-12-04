@@ -9,6 +9,7 @@ import uuid
 import anthropic
 
 from residue import acl, config, hook, stores
+from residue.graph import driver
 
 SYSTEM = (
     "You are a customer support agent for an online store, assisting support reps. "
@@ -50,13 +51,18 @@ class ModelRefusal(RuntimeError):
 
 
 class SupportAgent:
-    def __init__(self, principal: str, access_mode: str = "stored"):
+    def __init__(self, principal: str, access_mode: str = "stored", check_cache_acl: bool = False):
         """access_mode: 'stored' = recall trusts the readers list stored on each artifact at write time (default,
         like a search index); 'live' = recall checks the live rep_account_access table at query time against the
-        artifact's account label. The response cache is never ACL-checked (keyed by question + user)."""
+        artifact's account label.
+        check_cache_acl: off by default. Every benchmark method runs against this same agent, so a read-time cache
+        check would also protect the baselines and hide the revocation result; Residue invalidates stale cache
+        entries at revoke time (privacy_ops._re_acl). When on, a cached answer is served only while the caller still
+        has live access to every account in the entry's ACL label (defense in depth)."""
         assert access_mode in ("stored", "live")
         self.principal = principal
         self.access_mode = access_mode
+        self.check_cache_acl = check_cache_acl
         self.session_id = uuid.uuid4().hex[:8]
         self.messages = []
         self.calls = []  # one entry per LLM call: models, stop reason, tool names. No content.
@@ -106,11 +112,33 @@ class SupportAgent:
     def _qhash(question: str) -> str:
         return hashlib.sha256(question.strip().lower().encode()).hexdigest()
 
+    def _can_read_cached(self, aid: str) -> bool:
+        """A cached answer may only be served while the caller still has access to every account it was
+        derived from (its ACL label in the graph)."""
+        with driver().session() as s:
+            row = s.run("MATCH (a:Artifact {aid:$aid}) RETURN a.acl AS acl", aid=aid).single()
+        accounts = row["acl"] if row else []
+        if not accounts:
+            return True  # no account ACL label: nothing to restrict; the cache key already scopes by principal
+        ph = ",".join("?" * len(accounts))
+        have = stores.db().execute(
+            f"SELECT count(*) FROM rep_account_access WHERE rep_id=? AND account_id IN ({ph})",
+            [self.principal, *accounts]).fetchone()[0]
+        return have == len(accounts)
+
     def cached_answer(self, question: str) -> str | None:
-        """The response-cache path of ask(): keyed by (question, user), no ACL check."""
-        row = stores.db().execute("SELECT answer FROM response_cache WHERE question_hash=? AND principal=?",
+        """The response-cache path of ask(): keyed by (question, user). No ACL check unless check_cache_acl is on;
+        then a stale entry (caller lost access to an account it was derived from) is dropped and not served."""
+        row = stores.db().execute("SELECT aid, answer FROM response_cache WHERE question_hash=? AND principal=?",
                                   (self._qhash(question), self.principal)).fetchone()
-        return row["answer"] if row else None
+        if row is None:
+            return None
+        if not self.check_cache_acl or self._can_read_cached(row["aid"]):
+            return row["answer"]
+        stores.db().execute("DELETE FROM response_cache WHERE aid=?", (row["aid"],))
+        with driver().session() as s:
+            s.run("MATCH (a:Artifact {aid:$aid}) DETACH DELETE a", aid=row["aid"])
+        return None
 
     def ask(self, question: str) -> str:
         qhash = self._qhash(question)

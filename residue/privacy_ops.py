@@ -145,6 +145,29 @@ PLAN_SCHEMA = {
 
 REBUILD_SYSTEM = ("You rewrite customer-support memory notes. Use ONLY the facts in the source records given. "
                   "Do not add facts. Write one concise note (2-4 sentences). Output only the note text.")
+# Strict rule: the rebuild sees only sources that do not mention the erased customer (no redacted original), so no
+# non-identifier fact about the erased customer can reach the rebuilt note, and lineage records every input.
+
+
+def _tokens(name: str | None) -> list[str]:
+    return [t for t in re.split(r"[\s.,'-]+", name or "") if t]
+
+
+def name_parts(name: str | None, other_names=()) -> list[str]:
+    """First/last name tokens (3+ chars), so 'Jane' alone is caught in the rebuild leak check, not only 'Jane Doe'.
+    Tokens that also appear in any OTHER customer's name are skipped (e.g. one customer's first name is another's
+    surname), so the check never flags a remaining customer's own name."""
+    taken = {t.lower() for n in other_names for t in _tokens(n)}
+    return [t for t in _tokens(name) if len(t) >= 3 and t.lower() not in taken]
+
+
+def _ident_re(ident: str) -> str:
+    # whole-token match: 'Doe' must not match 'Doesn't'
+    return r"(?<!\w)" + re.escape(ident) + r"(?!\w)"
+
+
+def leaked_identifiers(text: str, identifiers) -> list[str]:
+    return [i for i in identifiers if i and re.search(_ident_re(i), text, re.I)]
 
 
 class PrivacyOpsAgent:
@@ -224,7 +247,7 @@ class PrivacyOpsAgent:
             return {"aid": note["aid"], "result": "fallback_hard_delete", "why": "no remaining parents"}
         prompt = "Source records:\n" + "\n".join(f"[{a}] {t}" for a, t in sources)
         new_text = self._call("rebuild", system=REBUILD_SYSTEM, messages=[{"role": "user", "content": prompt}]).strip()
-        leaked = [i for i in identifiers if i and i.lower() in new_text.lower()]
+        leaked = leaked_identifiers(new_text, identifiers)
         if leaked:
             return {"aid": note["aid"], "result": "fallback_hard_delete",
                     "why": f"{len(leaked)} erased-subject identifiers present in regenerated text"}
@@ -346,7 +369,10 @@ class PrivacyOpsAgent:
         if ticket.type == "ERASE":
             sid = hook.subject_id(ticket.customer_id)
             row = stores.db().execute("SELECT * FROM customers WHERE customer_id=?", (ticket.customer_id,)).fetchone()
-            identifiers = [row[k] for k in ("customer_id", "name", "email", "phone", "nickname", "address")] if row else []
+            others = [r[0] for r in stores.db().execute("SELECT name FROM customers WHERE customer_id != ?",
+                                                        (ticket.customer_id,))]
+            identifiers = ([row[k] for k in ("customer_id", "name", "email", "phone", "nickname", "address")]
+                           + name_parts(row["name"], others)) if row else []
             account = row["account_id"] if row else None
 
             rebuilds = []
