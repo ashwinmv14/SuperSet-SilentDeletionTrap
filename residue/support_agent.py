@@ -55,9 +55,10 @@ class SupportAgent:
         """access_mode: 'stored' = recall trusts the readers list stored on each artifact at write time (default,
         like a search index); 'live' = recall checks the live rep_account_access table at query time against the
         artifact's account label.
-        check_cache_acl: if True, the response cache is also checked live (the entry's account label against
-        rep_account_access) and a stale entry is dropped instead of served. Off by default: every benchmark
-        method runs against this same agent, so it is a separate variant, not part of M1/M2/M3."""
+        check_cache_acl: off by default. Every benchmark method runs against this same agent, so a read-time cache
+        check would also protect the baselines and hide the revocation result; Residue invalidates stale cache
+        entries at revoke time (privacy_ops._re_acl). When on, a cached answer is served only while the caller still
+        has live access to every account in the entry's ACL label (defense in depth)."""
         assert access_mode in ("stored", "live")
         self.principal = principal
         self.access_mode = access_mode
@@ -88,17 +89,13 @@ class SupportAgent:
         touched.extend([note, emb])
         return {"saved": note}
 
-    def _live_access(self, aid: str) -> bool:
-        """Live check: the principal currently has access to every account in the artifact's account label."""
+    def _may_read(self, aid: str) -> bool:
+        if self.access_mode == "stored":
+            return self.principal in acl.readers_of([aid]).get(aid, [])
         accounts = acl.account_labels_of([aid]).get(aid, [])
         live = {r[0] for r in stores.db().execute("SELECT account_id FROM rep_account_access WHERE rep_id=?",
                                                    (self.principal,))}
         return all(acc in live for acc in accounts)
-
-    def _may_read(self, aid: str) -> bool:
-        if self.access_mode == "stored":
-            return self.principal in acl.readers_of([aid]).get(aid, [])
-        return self._live_access(aid)
 
     def _recall(self, query: str, touched: list) -> dict:
         # ACL-filtered retrieval: only artifacts whose readers label includes this principal.
@@ -115,19 +112,33 @@ class SupportAgent:
     def _qhash(question: str) -> str:
         return hashlib.sha256(question.strip().lower().encode()).hexdigest()
 
+    def _can_read_cached(self, aid: str) -> bool:
+        """A cached answer may only be served while the caller still has access to every account it was
+        derived from (its ACL label in the graph)."""
+        with driver().session() as s:
+            row = s.run("MATCH (a:Artifact {aid:$aid}) RETURN a.acl AS acl", aid=aid).single()
+        accounts = row["acl"] if row else []
+        if not accounts:
+            return True  # no account ACL label: nothing to restrict; the cache key already scopes by principal
+        ph = ",".join("?" * len(accounts))
+        have = stores.db().execute(
+            f"SELECT count(*) FROM rep_account_access WHERE rep_id=? AND account_id IN ({ph})",
+            [self.principal, *accounts]).fetchone()[0]
+        return have == len(accounts)
+
     def cached_answer(self, question: str) -> str | None:
-        """The response-cache path of ask(): keyed by (question, user). No ACL check unless check_cache_acl, in
-        which case an entry the principal can no longer read (live) is dropped and not served."""
+        """The response-cache path of ask(): keyed by (question, user). No ACL check unless check_cache_acl is on;
+        then a stale entry (caller lost access to an account it was derived from) is dropped and not served."""
         row = stores.db().execute("SELECT aid, answer FROM response_cache WHERE question_hash=? AND principal=?",
                                   (self._qhash(question), self.principal)).fetchone()
         if row is None:
             return None
-        if self.check_cache_acl and not self._live_access(row["aid"]):
-            stores.db().execute("DELETE FROM response_cache WHERE aid=?", (row["aid"],))
-            with driver().session() as s:
-                s.run("MATCH (a:Artifact {aid:$aid}) DETACH DELETE a", aid=row["aid"])
-            return None
-        return row["answer"]
+        if not self.check_cache_acl or self._can_read_cached(row["aid"]):
+            return row["answer"]
+        stores.db().execute("DELETE FROM response_cache WHERE aid=?", (row["aid"],))
+        with driver().session() as s:
+            s.run("MATCH (a:Artifact {aid:$aid}) DETACH DELETE a", aid=row["aid"])
+        return None
 
     def ask(self, question: str) -> str:
         qhash = self._qhash(question)
