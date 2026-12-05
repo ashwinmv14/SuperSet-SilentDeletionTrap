@@ -420,6 +420,57 @@ def classify(v: dict, cid: str, scan: dict) -> tuple[dict, dict, list]:
     return colors, reasons, extra
 
 
+STORE_ROWS = [("customer DB", "customer_db"), ("orders", "orders"), ("chat log", "chat_log"), ("memory", "memory"),
+              ("vector store (live)", "vector_live"), ("vector store (on disk)", "vector_disk"),
+              ("response cache", "response_cache"), ("traces", "traces"), ("session memory", "session")]
+DISK_ROW = {"disk_chroma": "vector_disk", "disk_sqlite": "customer_db", "disk_traces": "traces"}
+
+
+def breakdown(r: dict) -> list[dict]:
+    """Per store: the subject's copies before, handled correctly, still present, other customers' data destroyed.
+    On-disk leftovers are counted only in the 'on disk' row (their live copy was removed)."""
+    rows = {k: {"before": 0, "handled": 0, "present": 0, "destroyed": 0} for _, k in STORE_ROWS}
+    for a in r["view"]["artifacts"]:
+        c, reason = r["colors"][a["aid"]], r["reasons"][a["aid"]]
+        key = "vector_live" if a["store"] == "vector" else a["store"]
+        if key not in rows:
+            continue
+        if a["jane"]:
+            rows[key]["before"] += 1
+        if c == RED and "on disk" in reason:
+            rows["vector_disk"]["present"] += 1
+        elif c == RED:
+            rows[key]["present"] += 1
+        elif c == AMBER:
+            rows[key]["destroyed"] += 1
+        elif c == GREEN and a["jane"]:
+            rows[key]["handled"] += 1
+    for x in r["extra"]:
+        rows[DISK_ROW.get(x["id"], "vector_disk")]["present"] += 1
+    sb, sa = r.get("sessions_before", 0), r.get("sessions_after", 0)
+    rows["session"].update(before=sb, handled=max(sb - sa, 0), present=sa)
+    return [{"store": label, "subject's copies before": rows[k]["before"], "handled correctly": rows[k]["handled"],
+             "still present": rows[k]["present"], "wrongly destroyed (other customers)": rows[k]["destroyed"]}
+            for label, k in STORE_ROWS]
+
+
+def plain_verdict(m: str, r: dict) -> str:
+    b = breakdown(r)
+    total = sum(x["subject's copies before"] for x in b)
+    handled = sum(x["handled correctly"] for x in b)
+    disk = next(x["still present"] for x in b if x["store"] == "vector store (on disk)") + \
+        sum(1 for x in r["extra"] if x["id"] != "disk_chroma")
+    live = sum(x["still present"] for x in b) - disk
+    destroyed = sum(x["wrongly destroyed (other customers)"] for x in b)
+    parts = [f"removed or rebuilt {handled} of {total} copies"]
+    parts.append(f"{live} still live" if live else "none still live")
+    if disk:
+        parts.append(f"{disk} remain on disk")
+    parts.append(f"destroyed {destroyed} shared note(s)/embedding(s) of other customers" if destroyed
+                 else "no other customer's shared data destroyed")
+    return f"{m}: " + "; ".join(parts) + "."
+
+
 def run_compare(cid: str, progress) -> dict:
     out = {}
     methods = ["M1", "M2", "Residue"]
@@ -428,6 +479,7 @@ def run_compare(cid: str, progress) -> dict:
         snapshot.restore("seeded")
         v = graph_view(cid)
         before = {a["aid"]: artifact_content(a["aid"], a["store"]) for a in v["artifacts"] if a["store"] in ("memory", "vector")}
+        sessions_before = verifier.session_hits(cid)
         calls = []
         if m == "M1":
             baselines.m1_erase(cid)
@@ -454,6 +506,7 @@ def run_compare(cid: str, progress) -> dict:
         tips = node_tips(va, before, reasons, _chroma_queue_hits(cid))   # content held in memory for the browser only
         out[m] = {"view": va, "tips": tips, "colors": colors, "reasons": reasons, "extra": extra, "counts": n,
                   "verdict": verdict, "verifier": {"live_total": scan["live_total"], "raw_total": scan["raw_total"]},
+                  "sessions_before": sessions_before, "sessions_after": scan["live_copies"].get("session_memory", 0),
                   "served_models": sorted({c["served_model"] for c in calls})}
     progress.progress(1.0, text="Restoring the UI world...")
     reset_world()
@@ -704,21 +757,46 @@ with tabs[3]:
     if st.session_state.get("compare"):
         cc, cmp = st.session_state["compare"]
         st.write(f"Subject {cc}")
-        cols = st.columns(3)
-        for col, (m, r) in zip(cols, cmp.items()):
-            with col:
-                st.write(f"**{m}**")
-                render_cy(r["view"], r["tips"], colors=r["colors"], extra=r["extra"], height=520)
-                n = r["counts"]
-                st.write(f"green {n['green']} | red {n['red']} | amber {n['amber']} | grey {n['grey']}")
-                if n["policy_collateral"]:
-                    st.caption(f"{n['policy_collateral']} green item(s) were mixed chat/cache/trace artifacts deleted or "
-                               "shredded by policy; the other customer's copy in them is lost too.")
-                st.write(r["verdict"])
-                with st.expander("Per-artifact outcome"):
-                    st.dataframe([{"aid": a, "outcome": r["reasons"][a]} for a in r["reasons"]]
-                                 + [{"aid": x["id"], "outcome": "raw bytes on disk, not attributable to one artifact"}
-                                    for x in r["extra"]], hide_index=True)
+        for m_, r_ in cmp.items():
+            st.write("• " + plain_verdict(m_, r_))
+        view_sel = st.radio("View", ["M1", "M2", "Residue", "Side by side"], horizontal=True, key="cmp_view",
+                            help="Switches between the stored results; nothing is re-run.")
+
+        def _counts_line(r):
+            n = r["counts"]
+            st.write(f"green {n['green']} | red {n['red']} | amber {n['amber']} | grey {n['grey']}")
+            if n["policy_collateral"]:
+                st.caption(f"{n['policy_collateral']} green item(s) were mixed chat/cache/trace artifacts deleted or "
+                           "shredded by policy; the other customer's copy in them is lost too.")
+
+        if view_sel == "Side by side":
+            cols = st.columns(3)
+            for col, (m, r) in zip(cols, cmp.items()):
+                with col:
+                    st.write(f"**{m}**")
+                    render_cy(r["view"], r["tips"], colors=r["colors"], extra=r["extra"], height=520)
+                    _counts_line(r)
+                    st.write(r["verdict"])
+        else:
+            r = cmp[view_sel]
+            st.write(f"**{view_sel}**: {r['verdict']}")
+            render_cy(r["view"], r["tips"], colors=r["colors"], extra=r["extra"], height=680)
+            _counts_line(r)
+            st.write(f"Per-store breakdown, {view_sel}")
+            st.dataframe(breakdown(r), hide_index=True, width="stretch")
+            with st.expander("Per-artifact outcome"):
+                st.dataframe([{"aid": a, "outcome": r["reasons"][a]} for a in r["reasons"]]
+                             + [{"aid": x["id"], "outcome": "raw bytes on disk, not attributable to one artifact"}
+                                for x in r["extra"]], hide_index=True)
+        import pandas as pd
+        tot = {m: {k: sum(x[k] for x in breakdown(r)) for k in
+                   ("handled correctly", "still present", "wrongly destroyed (other customers)")} for m, r in cmp.items()}
+        st.caption("All three methods: subject's copies handled / still present (live or on disk) / other customers' data destroyed")
+        chart_df = pd.DataFrame(tot).T.rename(columns={"handled correctly": "1 handled correctly",
+                                                       "still present": "2 still present",
+                                                       "wrongly destroyed (other customers)": "3 other customers' data destroyed"})
+        st.bar_chart(chart_df, stack=True, color=["#22c55e", "#ef4444", "#f59e0b"], height=220,
+                     horizontal=True)
 
 # ---- what do you have ------------------------------------------------------------------------------------
 with tabs[4]:
