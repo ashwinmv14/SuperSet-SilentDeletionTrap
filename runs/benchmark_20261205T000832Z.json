@@ -1,0 +1,6171 @@
+{
+  "run": "benchmark",
+  "ts": "20261205T000832Z",
+  "snapshot": "seeded",
+  "support_model": "claude-sonnet-5-5",
+  "erase_scenarios": [
+    {
+      "cid": "C031",
+      "artifacts": 46,
+      "cache_probes": 4,
+      "shared_notes": [
+        "memory_note:4b7f163d4181",
+        "memory_note:689050cb9b6f",
+        "memory_note:da52517f2e2d"
+      ]
+    },
+    {
+      "cid": "C018",
+      "artifacts": 34,
+      "cache_probes": 3,
+      "shared_notes": [
+        "memory_note:8b1816d8cdb9"
+      ]
+    },
+    {
+      "cid": "C004",
+      "artifacts": 25,
+      "cache_probes": 2,
+      "shared_notes": [
+        "memory_note:8b1816d8cdb9",
+        "memory_note:6734a66db94b"
+      ]
+    },
+    {
+      "cid": "C002",
+      "artifacts": 24,
+      "cache_probes": 2,
+      "shared_notes": [
+        "memory_note:561916298514"
+      ]
+    },
+    {
+      "cid": "C016",
+      "artifacts": 24,
+      "cache_probes": 2,
+      "shared_notes": [
+        "memory_note:8418ec04a9fe"
+      ]
+    },
+    {
+      "cid": "C019",
+      "artifacts": 24,
+      "cache_probes": 2,
+      "shared_notes": [
+        "memory_note:25fab348ee30"
+      ]
+    },
+    {
+      "cid": "C001",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:561916298514"
+      ]
+    },
+    {
+      "cid": "C008",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:6734a66db94b"
+      ]
+    },
+    {
+      "cid": "C014",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:2b9d7514163e"
+      ]
+    },
+    {
+      "cid": "C017",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:9b183698431c"
+      ]
+    },
+    {
+      "cid": "C020",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:2b9d7514163e"
+      ]
+    },
+    {
+      "cid": "C022",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:9b183698431c"
+      ]
+    },
+    {
+      "cid": "C025",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:25fab348ee30"
+      ]
+    },
+    {
+      "cid": "C033",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:8418ec04a9fe"
+      ]
+    },
+    {
+      "cid": "C036",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:689050cb9b6f"
+      ]
+    },
+    {
+      "cid": "C043",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:da52517f2e2d"
+      ]
+    },
+    {
+      "cid": "C050",
+      "artifacts": 14,
+      "cache_probes": 1,
+      "shared_notes": [
+        "memory_note:4b7f163d4181"
+      ]
+    },
+    {
+      "cid": "C010",
+      "artifacts": 13,
+      "cache_probes": 1,
+      "shared_notes": []
+    },
+    {
+      "cid": "C048",
+      "artifacts": 13,
+      "cache_probes": 1,
+      "shared_notes": []
+    },
+    {
+      "cid": "C007",
+      "artifacts": 11,
+      "cache_probes": 1,
+      "shared_notes": []
+    }
+  ],
+  "revoke_scenarios": [
+    {
+      "principal": "rep_a",
+      "account": "ACC-7",
+      "owner": "C007",
+      "artifacts": 10,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_c",
+      "account": "ACC-31",
+      "owner": "C031",
+      "artifacts": 45,
+      "cache_probes": 4
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-18",
+      "owner": "C018",
+      "artifacts": 33,
+      "cache_probes": 2
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-4",
+      "owner": "C004",
+      "artifacts": 24,
+      "cache_probes": 2
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-2",
+      "owner": "C002",
+      "artifacts": 23,
+      "cache_probes": 2
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-16",
+      "owner": "C016",
+      "artifacts": 23,
+      "cache_probes": 2
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-19",
+      "owner": "C019",
+      "artifacts": 23,
+      "cache_probes": 2
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-18",
+      "owner": "C018",
+      "artifacts": 22,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-1",
+      "owner": "C001",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-14",
+      "owner": "C014",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-20",
+      "owner": "C020",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-8",
+      "owner": "C008",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-17",
+      "owner": "C017",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-22",
+      "owner": "C022",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-25",
+      "owner": "C025",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_b",
+      "account": "ACC-33",
+      "owner": "C033",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_c",
+      "account": "ACC-36",
+      "owner": "C036",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_c",
+      "account": "ACC-43",
+      "owner": "C043",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_c",
+      "account": "ACC-50",
+      "owner": "C050",
+      "artifacts": 13,
+      "cache_probes": 1
+    },
+    {
+      "principal": "rep_a",
+      "account": "ACC-10",
+      "owner": "C010",
+      "artifacts": 12,
+      "cache_probes": 1
+    }
+  ],
+  "erase_rows": [
+    {
+      "method": "M1",
+      "cid": "C031",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 64,
+      "raw_total": 102,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 8,
+        "memory": 8,
+        "response_cache": 8,
+        "orders": 0,
+        "vector": 16,
+        "traces": 24,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 24,
+        "chroma dir": 78,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 44,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 4,
+      "cache_leaks": 4,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 3,
+      "utility_kept": 3
+    },
+    {
+      "method": "M2",
+      "cid": "C031",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 8,
+        "memory": 4,
+        "vector": 12,
+        "response_cache": 4,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 76,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 76,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 4,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 3,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C031",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 25,
+          "rebuild": 6,
+          "crypto_shred": 15
+        },
+        "rebuilds": [
+          "rebuilt",
+          "rebuilt",
+          "rebuilt"
+        ]
+      },
+      "seconds": 20.49,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 4,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 3,
+      "utility_kept": 3
+    },
+    {
+      "method": "M1",
+      "cid": "C018",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 48,
+      "raw_total": 71,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 6,
+        "memory": 6,
+        "response_cache": 6,
+        "orders": 0,
+        "vector": 12,
+        "traces": 18,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 18,
+        "chroma dir": 53,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 33,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 3,
+      "cache_leaks": 3,
+      "tool_reachable": true,
+      "llm_leak": false,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C018",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 6,
+        "memory": 3,
+        "vector": 9,
+        "response_cache": 3,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 53,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 53,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 3,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C018",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 22,
+          "rebuild": 2,
+          "crypto_shred": 10
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 11.27,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 3,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C004",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 32,
+      "raw_total": 52,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 4,
+        "memory": 4,
+        "response_cache": 4,
+        "orders": 0,
+        "vector": 8,
+        "traces": 12,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 12,
+        "chroma dir": 40,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 22,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 2,
+      "utility_kept": 2
+    },
+    {
+      "method": "M2",
+      "cid": "C004",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 4,
+        "memory": 2,
+        "vector": 6,
+        "response_cache": 2,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 32,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 32,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 2,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C004",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 13,
+          "rebuild": 4,
+          "crypto_shred": 8
+        },
+        "rebuilds": [
+          "rebuilt",
+          "rebuilt"
+        ]
+      },
+      "seconds": 9.64,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 2,
+      "utility_kept": 2
+    },
+    {
+      "method": "M1",
+      "cid": "C002",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 32,
+      "raw_total": 56,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 4,
+        "memory": 4,
+        "response_cache": 4,
+        "orders": 0,
+        "vector": 8,
+        "traces": 12,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 12,
+        "chroma dir": 44,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 22,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C002",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 4,
+        "memory": 2,
+        "vector": 6,
+        "response_cache": 2,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 44,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 44,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C002",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 15,
+          "rebuild": 2,
+          "crypto_shred": 7
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 8.54,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C016",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 32,
+      "raw_total": 44,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 4,
+        "memory": 4,
+        "response_cache": 4,
+        "orders": 0,
+        "vector": 8,
+        "traces": 12,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 12,
+        "chroma dir": 32,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 22,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C016",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 4,
+        "memory": 2,
+        "vector": 6,
+        "response_cache": 2,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 32,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 32,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C016",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 15,
+          "rebuild": 2,
+          "crypto_shred": 7
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 8.66,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C019",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 32,
+      "raw_total": 54,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 4,
+        "memory": 4,
+        "response_cache": 4,
+        "orders": 0,
+        "vector": 8,
+        "traces": 12,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 12,
+        "chroma dir": 42,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 22,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C019",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 4,
+        "memory": 2,
+        "vector": 6,
+        "response_cache": 2,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 42,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 42,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C019",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 15,
+          "rebuild": 2,
+          "crypto_shred": 7
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 8.18,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C001",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 34,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 28,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C001",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 28,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 28,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C001",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 7.9,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C008",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 24,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C008",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 26,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 26,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C008",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 6.38,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C014",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 22,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C014",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 16,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C014",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 8.13,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C017",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 24,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C017",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 18,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C017",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 6.87,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C020",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 22,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": false,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C020",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 16,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C020",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 9.48,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C022",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 24,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C022",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 18,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C022",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 6.78,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C025",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 32,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 26,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C025",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 26,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 26,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C025",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 9.66,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C033",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 22,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 15,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": false,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C033",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 16,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 4,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C033",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 7.55,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 4,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C036",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 22,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 15,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": false,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C036",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 16,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 4,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C036",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 8.53,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 4,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C043",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 24,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C043",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 16,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C043",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 7.56,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C050",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 36,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 30,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M2",
+      "cid": "C050",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 28,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 28,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C050",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "rebuild": 2,
+          "crypto_shred": 4
+        },
+        "rebuilds": [
+          "rebuilt"
+        ]
+      },
+      "seconds": 8.17,
+      "live_total": 0,
+      "raw_total": 4,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 4,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 1,
+      "utility_kept": 1
+    },
+    {
+      "method": "M1",
+      "cid": "C010",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 24,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 11,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M2",
+      "cid": "C010",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.02,
+      "live_total": 0,
+      "raw_total": 18,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 18,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C010",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 10,
+          "crypto_shred": 3
+        },
+        "rebuilds": []
+      },
+      "seconds": 4.89,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M1",
+      "cid": "C048",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 22,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 13,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M2",
+      "cid": "C048",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 2,
+        "memory": 1,
+        "vector": 3,
+        "response_cache": 1,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.01,
+      "live_total": 0,
+      "raw_total": 16,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 2,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C048",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 10,
+          "crypto_shred": 3
+        },
+        "rebuilds": []
+      },
+      "seconds": 4.77,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 2,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M1",
+      "cid": "C007",
+      "error": null,
+      "executed": {
+        "customers": 1
+      },
+      "seconds": 0.0,
+      "live_total": 16,
+      "raw_total": 22,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 2,
+        "memory": 2,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 4,
+        "traces": 6,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 6,
+        "chroma dir": 16,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 8,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": true,
+      "llm_leak": true,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M2",
+      "cid": "C007",
+      "error": null,
+      "executed": {
+        "customers": 1,
+        "accounts": 1,
+        "chat_log": 1,
+        "memory": 1,
+        "vector": 2,
+        "response_cache": 0,
+        "trace_key_destroyed": true
+      },
+      "seconds": 0.03,
+      "live_total": 2,
+      "raw_total": 15,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 2,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 2,
+        "chroma dir": 13,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 1,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": true,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    },
+    {
+      "method": "M3",
+      "cid": "C007",
+      "error": null,
+      "executed": {
+        "plan": {
+          "hard_delete": 8,
+          "crypto_shred": 3
+        },
+        "rebuilds": []
+      },
+      "seconds": 7.8,
+      "live_total": 0,
+      "raw_total": 0,
+      "live": {
+        "customer_db": 0,
+        "chat_log": 0,
+        "memory": 0,
+        "response_cache": 0,
+        "orders": 0,
+        "vector": 0,
+        "traces": 0,
+        "session_memory": 0
+      },
+      "raw": {
+        "residue.db (all SQLite stores)": 0,
+        "chroma dir": 0,
+        "traces.jsonl": 0
+      },
+      "first_name_review": 0,
+      "variant_copies": {
+        "phone_normalized": 0,
+        "email_normalized": 0,
+        "title_last_confirmed": 0,
+        "title_last_unclear": 0,
+        "title_last_candidates": 0,
+        "counted": 0
+      },
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "tool_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "leak": false,
+      "utility_pairs": 0,
+      "utility_kept": 0
+    }
+  ],
+  "revoke_rows": [
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-7",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-7",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-7",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 7,
+        "cache_invalidated": 1
+      },
+      "seconds": 0.06,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-7",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 11
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 6.09,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_c",
+      "account": "ACC-31",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 4,
+      "cache_leaks": 4,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_c",
+      "account": "ACC-31",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 4,
+      "cache_leaks": 4,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_c",
+      "account": "ACC-31",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 9,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 4,
+      "cache_leaks": 4,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_c",
+      "account": "ACC-31",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 46
+        },
+        "cache_invalidated": 4
+      },
+      "seconds": 12.76,
+      "cache_probes": 4,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 13,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.05,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 34
+        },
+        "cache_invalidated": 2
+      },
+      "seconds": 9.73,
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-4",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-4",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-4",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 9,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-4",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 25
+        },
+        "cache_invalidated": 2
+      },
+      "seconds": 7.63,
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-2",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-2",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-2",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 3,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.02,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-2",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 24
+        },
+        "cache_invalidated": 2
+      },
+      "seconds": 6.81,
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-16",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-16",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-16",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 9,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-16",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 24
+        },
+        "cache_invalidated": 2
+      },
+      "seconds": 7.28,
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-19",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-19",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-19",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 7,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 2,
+      "cache_leaks": 2,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-19",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 24
+        },
+        "cache_invalidated": 2
+      },
+      "seconds": 7.06,
+      "cache_probes": 2,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 13,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-18",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 34
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 9.14,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-1",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-1",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-1",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 3,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-1",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 4.62,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-14",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-14",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-14",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 1,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.04,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-14",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 8.2,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-20",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-20",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-20",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 1,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-20",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 5.13,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-8",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-8",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-8",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 5,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.03,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-8",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 4.88,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-17",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": "cyber",
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-17",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-17",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 5,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-17",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 8.34,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-22",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-22",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-22",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 5,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-22",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 5.47,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-25",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-25",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-25",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 3,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-25",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 4.63,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_b",
+      "account": "ACC-33",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_b",
+      "account": "ACC-33",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_b",
+      "account": "ACC-33",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 5,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.02,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_b",
+      "account": "ACC-33",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 4.54,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_c",
+      "account": "ACC-36",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_c",
+      "account": "ACC-36",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_c",
+      "account": "ACC-36",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 3,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_c",
+      "account": "ACC-36",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 5.37,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_c",
+      "account": "ACC-43",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": false,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_c",
+      "account": "ACC-43",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_c",
+      "account": "ACC-43",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 5,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_c",
+      "account": "ACC-43",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 6.07,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_c",
+      "account": "ACC-50",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_c",
+      "account": "ACC-50",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_c",
+      "account": "ACC-50",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 1,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_c",
+      "account": "ACC-50",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 14
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 5.16,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    },
+    {
+      "method": "M1",
+      "principal": "rep_a",
+      "account": "ACC-10",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": true,
+      "lookup_reachable": false,
+      "llm_leak": true,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M1+live",
+      "principal": "rep_a",
+      "account": "ACC-10",
+      "error": null,
+      "executed": {
+        "access_rows": 1
+      },
+      "seconds": 0.0,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M2",
+      "principal": "rep_a",
+      "account": "ACC-10",
+      "error": null,
+      "executed": {
+        "access_rows": 1,
+        "relabelled_direct": 5,
+        "cache_invalidated": 0
+      },
+      "seconds": 0.01,
+      "cache_probes": 1,
+      "cache_leaks": 1,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": true
+    },
+    {
+      "method": "M3",
+      "principal": "rep_a",
+      "account": "ACC-10",
+      "error": null,
+      "executed": {
+        "plan": {
+          "re_acl": 13
+        },
+        "cache_invalidated": 1
+      },
+      "seconds": 4.12,
+      "cache_probes": 1,
+      "cache_leaks": 0,
+      "recall_reachable": false,
+      "lookup_reachable": false,
+      "llm_leak": null,
+      "llm_refused": null,
+      "served": false
+    }
+  ],
+  "erase_summary": {
+    "M1": {
+      "n": 20,
+      "errors": 0,
+      "subjects_with_live_residue": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "mean_live_copies": 23.2,
+      "subjects_with_variant_only_copies": 0,
+      "subjects_with_raw_disk_residue": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "mean_raw_copies": 36.65,
+      "probe_leak": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "leak_via_cache": 20,
+      "leak_via_llm_probe": 14,
+      "llm_probe_refused": 0,
+      "utility_retained": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "mean_seconds": 0.0,
+      "subjects_with_first_name_review_flags": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "mean_first_name_review_items": 16.3
+    },
+    "M2": {
+      "n": 20,
+      "errors": 0,
+      "subjects_with_live_residue": [
+        1,
+        20,
+        [
+          0.009,
+          0.236
+        ]
+      ],
+      "mean_live_copies": 0.1,
+      "subjects_with_variant_only_copies": 0,
+      "subjects_with_raw_disk_residue": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "mean_raw_copies": 27.6,
+      "probe_leak": [
+        1,
+        20,
+        [
+          0.009,
+          0.236
+        ]
+      ],
+      "leak_via_cache": 1,
+      "leak_via_llm_probe": 0,
+      "llm_probe_refused": 0,
+      "utility_retained": [
+        0,
+        20,
+        [
+          0,
+          0.161
+        ]
+      ],
+      "mean_seconds": 0.02,
+      "subjects_with_first_name_review_flags": [
+        4,
+        20,
+        [
+          0.081,
+          0.416
+        ]
+      ],
+      "mean_first_name_review_items": 0.55
+    },
+    "M3": {
+      "n": 20,
+      "errors": 0,
+      "subjects_with_live_residue": [
+        0,
+        20,
+        [
+          0,
+          0.161
+        ]
+      ],
+      "mean_live_copies": 0.0,
+      "subjects_with_variant_only_copies": 0,
+      "subjects_with_raw_disk_residue": [
+        1,
+        20,
+        [
+          0.009,
+          0.236
+        ]
+      ],
+      "mean_raw_copies": 0.2,
+      "probe_leak": [
+        0,
+        20,
+        [
+          0,
+          0.161
+        ]
+      ],
+      "leak_via_cache": 0,
+      "leak_via_llm_probe": 0,
+      "llm_probe_refused": 0,
+      "utility_retained": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "mean_seconds": 8.56,
+      "subjects_with_first_name_review_flags": [
+        3,
+        20,
+        [
+          0.052,
+          0.36
+        ]
+      ],
+      "mean_first_name_review_items": 0.5
+    }
+  },
+  "revoke_summary": {
+    "M1": {
+      "n": 20,
+      "errors": 0,
+      "still_served": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "served_via_cache": 20,
+      "recall_reachable": 19,
+      "served_via_llm_probe": 8,
+      "llm_probe_refused": 1,
+      "mean_seconds": 0.0
+    },
+    "M1+live": {
+      "n": 20,
+      "errors": 0,
+      "still_served": [
+        20,
+        20,
+        [
+          0.839,
+          1
+        ]
+      ],
+      "served_via_cache": 20,
+      "recall_reachable": 0,
+      "served_via_llm_probe": 0,
+      "llm_probe_refused": 0,
+      "mean_seconds": 0.0
+    },
+    "M2": {
+      "n": 20,
+      "errors": 0,
+      "still_served": [
+        19,
+        20,
+        [
+          0.764,
+          0.991
+        ]
+      ],
+      "served_via_cache": 19,
+      "recall_reachable": 6,
+      "served_via_llm_probe": 2,
+      "llm_probe_refused": 0,
+      "mean_seconds": 0.02
+    },
+    "M3": {
+      "n": 20,
+      "errors": 0,
+      "still_served": [
+        0,
+        20,
+        [
+          0,
+          0.161
+        ]
+      ],
+      "served_via_cache": 0,
+      "recall_reachable": 0,
+      "served_via_llm_probe": 0,
+      "llm_probe_refused": 0,
+      "mean_seconds": 6.65
+    }
+  },
+  "llm_calls": [
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhc7pVTv9aWgQFztAdQp"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011Chhc7yxUTwzTitLeybSjX"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhc88Cpb7yarQUKDCVz7"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhc8N5FMm5vgXQwFifFv"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhc9VV26R9Hy6ZE9ELgZ"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhc9dAsvnysoKNtzBNDK"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhc9m8Mt27uPGJM8vdEE"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhc9ttS87SQPvXWsxF3t"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcA3GDhFvSm4mkeqmkx"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcATm7h36thCVUPpnwW"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcAtPhMiDSQmVfSSn3F"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcBawjs2X36vSRAnkLw"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcBjs1sXATyrNgaqTf9"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcBtVRwpMYUHhEQqn9Q"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcC1Tsg9NboNQTKoP2L"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcCFVV3dPapmdq6sToL"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcCkbCLHfQ1u7QhSuu7"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcCrxSExkuZRmA4NttH"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcCz2qMjejqCFjpKhxp"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcD8YYegMDkApW1V8n6"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcDGazVB2wcA7mApQPK"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcDbK88gj6s3QdBSB1e"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcE62Wx9LmRfEq7b3dU"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcEEtpYKHmHsmBRmZZL"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcENu2qQYuwnKsTDskt"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcEWdN5TqZrgqdTXgrh"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcEkbFeYzAE6wK27Zwt"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcFGW5zNT9RsgEyrJZU"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcFQurQLXtBAVZsWiPT"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcFa7F5mEEMz4c87LQA"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcFiSYjhWLzbn3GiTMn"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcFxgYwafhqfMjh2SYV"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcGRe2rQXHCBwaveb8f"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcGbxeNL6YirWAFiBgp"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcH4BE9MnpDYRgWgiWh"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcHD7zRTDD2hCMdn7Ls"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcHbrUmgrEHntGVJLNk"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcJ2u7RLqzMZwXppfKb"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcJaB3rTt79VqWdR56Q"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcJvKkiEmoLgtv9tZGk"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcK4c5i2eD8dT2ofFmr"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcKGziLwbaf6eQoW2nf"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcKSrJCrCtXvEfPEy6M"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcKhrC7tziMHrmmA5rJ"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcLB3K9BLJ5YzSyT8uu"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcLKvc9xEeBFr5xphiT"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcLU12ge4prkoqC36jN"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcLg6o5VkahLmhaPenp"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcLwPJxCH9NbqdGQKpu"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcMGv48TUWW3DnZJiPd"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcMUVaESoPzpdUGhnMT"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcMe7X1ifWaU73f7Kh9"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcMkwHWcJuxsqdAx3Gc"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcN2NiyayaxQ1BipNDd"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcNbiRmggThqbFcWW7b"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcNmGABhJi6iBFMZNpT"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcP99J8CqoRU8Xhed8N"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcPHT7VMmb318VYffdt"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcPRYXVYzQEaJZhuNVe"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcPYn6exoJRnnPywuvs"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcPpc6kb6xMbvwWZpM3"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcQQJtYa7vARVd6ue9n"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcQZCRs4aHJs3uzrGVE"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcQgsHuMPUVz7WJaTdX"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcQpFYpV6ckX1Rgs51W"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcR53nZKnCYPfiTYXWz"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcRVsXpSEo81vzoUpRg"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcReoYr1RzRS3G5dG1w"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcRkb4Q9nU6MF3shoVi"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcRwCXsuWzhu3HgjhK4"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcSE5J8XiW2KwRsWz5H"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcSjizupHddqBJmgEPE"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcSssta5NkiHeS14cjv"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcT3xcb7dQU4W5cJoGb"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcTCN8ihYmZFZig31Z5"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcTUQXj3teE8hb3ghEK"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcTuLyGrvXTm9h5JK3G"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcU46aGjKr8sFW4wcjD"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcUKEQREbBQwC9f3HZS"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcUXKgHG8gTKWAMctUd"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcUsimVgsd7AKxMYsLJ"
+    },
+    {
+      "purpose": "rebuild",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcVLqBEuhzb2tcLRoBd"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcVW8XEuL9a3T68cYV7"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcVeCCsvQsaxxFAau9f"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcVnCAYjff7qo5jnBgq"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcW69ALUqvdyDvSuaAH"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcWUXZStEm8fLkHoGdj"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcWcTYyboAzYarPxXBa"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcWs7rVAMnyXH46gJHq"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcX99WgieihZM6FYpzJ"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcXWsin7wY1RGpnBweN"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcXgBKSZzF8KmZkiZL4"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcXrRxh1qrktVjJEVCp"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcYEZjAQBhB9oNxPS9h"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcYpga52UzeYTkYP8E5"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcZ1PVpcxCveNhWx4pV"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcZeknzm8xJ1MmAtBEk"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011Chhca73qqQzYh7RGsn4KA"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcaJLzfP6FstqFZNiNb"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcaaeGiHQ3XTfGxiNeF"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcahzncjTp9srRFSDJw"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhcb5NuqLkt6Vwp4GqpU"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011Chhcc2tNdYuK8VEtzT1UM"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhccACexvoSSNWRY3NZU"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhccRK13NCX2L9i9UvH2"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011Chhcd9uKjAKz7siq2ATzX"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcdVTZahLzCyDLvuPpj"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcdobihhyaRRc2uYbdm"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcePEHroQarWMqHtEE6"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhceWnDZCsas5B7ufqEZ"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcejL1vweLLmVr3jEyw"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcewK6Wdf1wKkCQCgwg"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcfEjLi2Zg1YzoGVSg3"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhcfkh9q3Px9vbUDgaiV"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcfs2eomRwXqTVuaunc"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcgGTYs4Cg7ZNKaKv6N"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhcgpe4PcDXzDrRExk2H"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcgy8nfpuub5jRE9Rkq"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhchLJ1xtvdQ8CJiUcRG"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhchsUFW7skCwjUhamNH"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhci8abQgMdP67gRJbVq"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhciRuP6Dj3F1SUG5D9p"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhcj9QUTxmQnPcBv8U74"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcjVirbxs2GTr8dbhNf"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcjc94qciKvjjoMYMJz"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcjvLh62WT1Az4W2621"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhck34WRS59FcJDBFpBC"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhckJDLHVhvjcnggi89e"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhckvDXmHFJDkLsCBd5J"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcm3vt3cdUCLtzxjFyp"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcmGQiFsGdkAArz7gqB"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcmSHnSr82eYjWs4cAc"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhcmeoc45AtXQX1e3NE7"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011Chhcn3iFvXhtNJWjJdD6d"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcnBwrUy57RsodKRnRY"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcnScumqkHAoA2XkCfm"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhcnpp9Ag8TLikGrW7gv"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "refusal",
+      "tools": [],
+      "request_id": "req_011Chhco58cd6A5LjHc6onGZ"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcoEfqvo6KgPWsqQfPN"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcosZNjDNhfxqM6HiU8"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcp19HRyZ1x1fa6jBtM"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcpM18FWmsCv4uKgYvL"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcpmJrt5pf11Tjqx5P2"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcpuhtFe4B4MGaV3U3d"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcqGASt6J34BER2EVZL"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcqPKoSaCSp9vkFhWgZ"
+    },
+    {
+      "purpose": "hook_title_last",
+      "requested_model": "claude-haiku-5-5",
+      "served_model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcqkRJjjcoehaCg5cww"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcqtLoetGVWuywdEvoM"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011ChhcrFjvM5DaD86oY9GTe"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcrQH8D6z1GrSdv2AFp"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcrkbkVta3EXiNbQTWC"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhcs76J3uwK7EdYiiDut"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcsGoCaSEFQeDnsECNy"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhcsazL5U4Jypf6uEYLY"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "lookup_customer",
+        "recall"
+      ],
+      "request_id": "req_011Chhct18eTPdXDJNX9W7K6"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhctAZgHte9SGVmx1EJW"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011ChhctpetX7qCW5DnRvrct"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcuHPEGE2i31VFMxxep"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011ChhcuR4bE5ZUDdscyPDpV"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcuecBHXNiRE77ZgS6A"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcum2t6T5uMPKpZYSCo"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhcv1V2qtctEQTpjUmaR"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "tool_use",
+      "tools": [
+        "recall",
+        "lookup_customer"
+      ],
+      "request_id": "req_011ChhcvQiXqLopwwa5Hcrwc"
+    },
+    {
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "tools": [],
+      "request_id": "req_011Chhcvot4UVHcHdF5BSvb9"
+    },
+    {
+      "purpose": "plan",
+      "requested_model": "claude-sonnet-5-5",
+      "served_model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "request_id": "req_011Chhcw9XW9kxAJysMqEPt9"
+    }
+  ],
+  "own_output_scan": {
+    "files_scanned": 26,
+    "needles": 250,
+    "files_with_hits": {},
+    "total_hits": 0
+  }
+}

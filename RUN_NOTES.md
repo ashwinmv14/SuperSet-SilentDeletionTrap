@@ -61,3 +61,14 @@ the collection-rebuild purge: 0 raw-byte canary hits in the Chroma dir (was 22 w
 IDs and artifact IDs. `residue/runlog.py` refuses to write any line containing a customer's canary token, name, email or
 address, and `verifier.scan_own_outputs()` byte-scans `runs/`, `RUN_NOTES.md` and all `*.log` files for the same values.
 Personal data exists only in `data/` (the stores and the synthetic canary fixture), which is gitignored.
+
+## Final benchmark (Block 8): one M3 raw-disk hit, not reproduced
+
+- Run: `runs/benchmark_20261205T000832Z.json`. M3 ERASE raw-disk residue 1/20: C050, 4 byte matches in the Chroma dir, 0 live copies.
+- In the same run, C050's M1 Chroma raw count was 30. A clean restore gives 28 (M1 does not touch Chroma). The world
+  held 2 extra copies before any method ran, which points at state left over in the long-running process across restores.
+- Replays on the benchmark world, with C050 only, using `benchmark.run_erase`:
+  - M3 alone: Chroma raw 0.
+  - M1→M2→M3 twice: M1 28, M2 28, M3 0 each time.
+- Cause not identified; code unchanged (freeze). A suspect is a Chroma handle outliving `stores.close()` across
+  `snapshot.restore`; not verified.

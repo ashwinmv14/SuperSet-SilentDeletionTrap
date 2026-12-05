@@ -76,8 +76,8 @@ in a field or key, or know that the documented delete API leaves data on disk.
   `review_queue` and is listed in the receipt as pending human review (not erased); below 0.5 is ignored. Planted test
   (`runs/inferred_20261204T223703Z.json`): 3/3 indirect references caught and erased, 0 missed, 0 false-positive edges;
   of 2 same-city decoys, 1 ignored and 1 queued for review. One subject, 5 planted texts: not a rate estimate.
-- The benchmark run above predates the `orders` store and inferred detection (snapshot backup `seeded_pre_inferred`);
-  it has not been re-run since.
+- The run in Results below predates the `orders` store and inferred detection. The final run, which includes both, is
+  `runs/benchmark_20261205T000832Z.json`; its tables are in README.md.
 - Identifier coverage (Write Hook and Verifier): exact customer ID, full name, nickname; phone by its last 10 digits
   in any format; email lowercased with whitespace removed; "Mr./Ms./Mrs./Dr. <last name>" resolved by a
   `claude-haiku-5-5` judge among the customers with that surname (an LLM decision: when it answers "unclear" or

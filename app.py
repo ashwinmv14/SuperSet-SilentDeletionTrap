@@ -429,11 +429,16 @@ DISK_ROW = {"disk_chroma": "vector_disk", "disk_sqlite": "customer_db", "disk_tr
 def breakdown(r: dict) -> list[dict]:
     """Per store: the subject's copies before, handled correctly, still present, other customers' data destroyed.
     On-disk leftovers are counted only in the 'on disk' row (their live copy was removed)."""
-    rows = {k: {"before": 0, "handled": 0, "present": 0, "destroyed": 0} for _, k in STORE_ROWS}
+    rows = {k: {"before": 0, "handled": 0, "present": 0, "destroyed": 0, "left": 0} for _, k in STORE_ROWS}
     for a in r["view"]["artifacts"]:
         c, reason = r["colors"][a["aid"]], r["reasons"][a["aid"]]
         key = "vector_live" if a["store"] == "vector" else a["store"]
         if key not in rows:
+            continue
+        # Not this subject's data (grey context nodes, or lineage-linked artifacts that hold no trace of the subject):
+        # correctly left alone, counted separately and excluded from the subject's copies.
+        if c == GREY or reason.startswith("kept for other customers"):
+            rows[key]["left"] += 1
             continue
         if a["jane"]:
             rows[key]["before"] += 1
@@ -450,7 +455,8 @@ def breakdown(r: dict) -> list[dict]:
     sb, sa = r.get("sessions_before", 0), r.get("sessions_after", 0)
     rows["session"].update(before=sb, handled=max(sb - sa, 0), present=sa)
     return [{"store": label, "subject's copies before": rows[k]["before"], "handled correctly": rows[k]["handled"],
-             "still present": rows[k]["present"], "wrongly destroyed (other customers)": rows[k]["destroyed"]}
+             "still present": rows[k]["present"], "wrongly destroyed (other customers)": rows[k]["destroyed"],
+             "correctly left alone (not this subject's data)": rows[k]["left"]}
             for label, k in STORE_ROWS]
 
 
@@ -462,12 +468,15 @@ def plain_verdict(m: str, r: dict) -> str:
         sum(1 for x in r["extra"] if x["id"] != "disk_chroma")
     live = sum(x["still present"] for x in b) - disk
     destroyed = sum(x["wrongly destroyed (other customers)"] for x in b)
-    parts = [f"removed or rebuilt {handled} of {total} copies"]
+    left = sum(x["correctly left alone (not this subject's data)"] for x in b)
+    parts = [f"removed or rebuilt {handled} of {total} copies of the subject's data"]
     parts.append(f"{live} still live" if live else "none still live")
     if disk:
         parts.append(f"{disk} remain on disk")
     parts.append(f"destroyed {destroyed} shared note(s)/embedding(s) of other customers" if destroyed
                  else "no other customer's shared data destroyed")
+    if left:
+        parts.append(f"correctly left {left} artifact(s) alone (not this subject's data)")
     return f"{m}: " + "; ".join(parts) + "."
 
 
